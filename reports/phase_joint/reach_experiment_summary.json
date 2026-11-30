@@ -1,0 +1,96 @@
+{
+  "design": "Experiment 2: compact REACH-phase summary features added to the team's phase features.\n\nWhat changed after experiment 1 (RESULTS.md):\n  - raw trajectories (120+ values) do not work with 48 episodes  -> a few summary numbers\n  - the reach phase (before the grasp) carried most of the usable signal (AUC 0.72)\n    -> describe the reach phase with 6 interpretable numbers\n\nDESIGN FIXED BEFORE RUNNING (definitions use no labels):\n  reach = frames [0, close_start); arm = 7 left-arm joints; v = joint velocity after a\n  5-frame moving average (src.features_phase.velocity); speed = |v|_2 over the 7 joints\n    reach_straightness  |S_end - S_start|_2 / sum_t |S_t+1 - S_t|_2  (1 = perfectly direct path)\n    reach_pauses        runs of speed < 0.12 rad/s lasting >= 0.2 s (same rule as pauses_hold)\n    reach_reversals     velocity sign changes (9-frame average) summed over the 7 arm joints\n    reach_jerk          log mean squared change of acceleration of the arm (smoothness)\n    approach_speed      mean speed in the last 0.5 s before close_start (slow, careful approach?)\n    thumb_preshape      fraction of the reach elapsed when thumb yaw first exceeds 0.75 rad\n                        (half of fully open ~1.5 rad); 1.0 if it never does\n\n  Models (all compared on the team's splits: A = 5-fold x seeds 0-9, B = 6 recording blocks)\n    E2-main   team 4th rule (equal-weight score >= 50, 4 inputs chosen INSIDE each training\n              fold by |AUC-0.5| with |r| < 0.9) on pool = team 13 + reach 6\n    E2-logreg 10 phase features + 6 reach features -> StandardScaler -> LogReg C=0.1 (no selection)\n    E2-reach  6 reach features only -> LogReg C=0.1\n  references: team 4th (pool 13), 10 phase features + LogReg C=0.1, raw reach trajectory (exp1 d3)\n\nHonesty notes\n  - \"Look at the reach phase\" came from experiment 1 results, so E2 numbers are mildly optimistic.\n  - Reach behaviour may track the operator's practice (recording order) rather than task quality;\n    the Spearman correlation of each reach feature with the episode number is reported (no labels).\n  - Recording-order check: out-of-fold decisions of the team 4th model and the raw reach\n    trajectory are compared inside episodes 1-24 and 25-48 separately (reach_order_check.json).\n\nRun from the repo root: python -m experiments.reach_experiment\n",
+  "results": [
+    {
+      "model": "E2-main   4th rule, pool = team 13 + reach 6 (in-fold selection)",
+      "A_acc": 0.6958333333333334,
+      "A_acc_std": 0.04389855730355307,
+      "A_auc": 0.8008818342151676,
+      "B_acc": 0.7083333333333334,
+      "B_auc": 0.7742504409171076
+    },
+    {
+      "model": "E2-logreg phase 10 + reach 6 -> LogReg C=0.1",
+      "A_acc": 0.6645833333333334,
+      "A_acc_std": 0.02366211810750114,
+      "A_auc": 0.7703703703703704,
+      "B_acc": 0.5833333333333334,
+      "B_auc": 0.7107583774250441
+    },
+    {
+      "model": "E2-reach  reach 6 only -> LogReg C=0.1",
+      "A_acc": 0.5916666666666667,
+      "A_acc_std": 0.039747466725706074,
+      "A_auc": 0.5701940035273368,
+      "B_acc": 0.4375,
+      "B_auc": 0.29629629629629634
+    },
+    {
+      "model": "ref team 4th (pool 13, in-fold selection)",
+      "A_acc": 0.6958333333333334,
+      "A_acc_std": 0.042898458920779155,
+      "A_auc": 0.8095238095238095,
+      "B_acc": 0.7083333333333334,
+      "B_auc": 0.7865961199294533
+    },
+    {
+      "model": "ref phase 10 -> LogReg C=0.1",
+      "A_acc": 0.6895833333333334,
+      "A_acc_std": 0.031526554063378225,
+      "A_auc": 0.7398589065255732,
+      "B_acc": 0.7083333333333334,
+      "B_auc": 0.7195767195767195
+    },
+    {
+      "model": "ref raw reach trajectory (exp1 d3)",
+      "A_acc": 0.6583333333333333,
+      "A_acc_std": 0.0375,
+      "A_auc": 0.7236331569664903,
+      "B_acc": 0.6041666666666666,
+      "B_auc": 0.7195767195767195
+    }
+  ],
+  "spearman_episode_number": {
+    "reach_straightness": 0.11,
+    "reach_pauses": -0.23,
+    "reach_reversals": -0.24,
+    "reach_jerk": 0.13,
+    "approach_speed": 0.18,
+    "thumb_preshape": 0.65
+  },
+  "single_auc_posthoc": {
+    "reach_straightness": 0.54,
+    "reach_pauses": 0.5,
+    "reach_reversals": 0.48,
+    "reach_jerk": 0.38,
+    "approach_speed": 0.64,
+    "thumb_preshape": 0.65
+  },
+  "fold_picks": {
+    "E2-main": {
+      "delta_hold_l_sh_r": 1.0,
+      "delta_hold_l_el_p": 0.93,
+      "rev_elp_hold": 0.79,
+      "t_retract": 0.79,
+      "pose_grasp_l_sh_r": 0.21,
+      "pose_release_l_el_p": 0.11,
+      "reach_jerk": 0.07,
+      "t_reach": 0.04,
+      "approach_speed": 0.02,
+      "t_hold": 0.02,
+      "thumb_preshape": 0.02,
+      "pose_grasp_l_wr_p": 0.02
+    },
+    "team 4th": {
+      "delta_hold_l_sh_r": 1.0,
+      "delta_hold_l_el_p": 0.95,
+      "rev_elp_hold": 0.84,
+      "t_retract": 0.79,
+      "pose_grasp_l_sh_r": 0.23,
+      "pose_release_l_el_p": 0.12,
+      "t_reach": 0.04,
+      "t_hold": 0.02,
+      "pose_grasp_l_wr_p": 0.02
+    }
+  }
+}

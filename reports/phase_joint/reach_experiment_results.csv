@@ -1,0 +1,7 @@
+model,A_acc,A_acc_std,A_auc,B_acc,B_auc
+"E2-main   4th rule, pool = team 13 + reach 6 (in-fold selection)",0.696,0.044,0.801,0.708,0.774
+E2-logreg phase 10 + reach 6 -> LogReg C=0.1,0.665,0.024,0.77,0.583,0.711
+E2-reach  reach 6 only -> LogReg C=0.1,0.592,0.04,0.57,0.438,0.296
+"ref team 4th (pool 13, in-fold selection)",0.696,0.043,0.81,0.708,0.787
+ref phase 10 -> LogReg C=0.1,0.69,0.032,0.74,0.708,0.72
+ref raw reach trajectory (exp1 d3),0.658,0.038,0.724,0.604,0.72

@@ -1,0 +1,7 @@
+model,A_acc,A_auc,B_acc,B_auc
+control: whole episode (with retract),0.677,0.742,0.708,0.758
+"d1: whole episode, retract cut off",0.681,0.732,0.688,0.723
+MAIN phase-aligned H+R+G,0.625,0.622,0.521,0.478
+"d2: MAIN + t_reach, t_hold",0.633,0.623,0.521,0.48
+d3: reach phase only (start..grasp start),0.658,0.724,0.604,0.72
+d4: grasp start..release end (no reach/retract),0.627,0.628,0.542,0.504

@@ -1,0 +1,15 @@
+{
+  "episode_number_alone_auc": 0.741,
+  "team 4th": {
+    "oof_auc": 0.818,
+    "auc_within_1_24": 0.674,
+    "auc_within_25_48": 0.889,
+    "spearman_with_episode_number": 0.73
+  },
+  "raw reach trajectory": {
+    "oof_auc": 0.748,
+    "auc_within_1_24": 0.763,
+    "auc_within_25_48": 0.685,
+    "spearman_with_episode_number": 0.64
+  }
+}

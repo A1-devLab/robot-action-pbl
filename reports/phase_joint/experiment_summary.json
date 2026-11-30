@@ -1,0 +1,101 @@
+{
+  "design": "Phase-aligned joint trajectories -> simple models, compared with the team's models.\n\nDESIGN FIXED BEFORE LOOKING AT ANY RESULT (labels are not used to choose inputs):\n  joints were chosen from fig2_phase_activity.png (movement only, no success/fail colouring)\n\n  block H  hold phase [close_end, open_start) stretched to 0-1, 20 points\n           joints l_sh_p, l_sh_r, l_el_p, l_wr_p, l_wr_r, l_hand_thumb_p      -> 120 values\n  block R  fixed window around the release start open_start: -0.5 s .. +0.5 s,\n           every 3rd frame (11 points); grasp is ~1 frame long so it is NOT stretched\n           channels g (mean of 4 fingers), l_hand_thumb_y, l_el_p, l_sh_p    -> 44 values\n  block G  arm pose (7 joints) at the grasp moment close_start                 -> 7 values\n  retract is excluded (after the bottle is released, cannot cause the fall);\n  episode number / durations are excluded (recording order).\n\n  MAIN     H+R+G -> StandardScaler -> LogisticRegression(L2, C=0.1)\n  others   ablations (H, R, G, H+R), PCA(90%) variant, DTW + 5-NN,\n           and the team's models re-run on the very same splits.\n\nValidation = the team's protocols (experiments/fourth_model_score_classifier.py):\n  A  StratifiedKFold(5, shuffle) x seeds 0-9      B  6 recording blocks, leave one out\nEverything that is fitted (scaler, PCA, logistic, DTW channel scaling, 4th-model input\nselection) is fitted on the training fold only.\n\nCaveat: that the release moment matters was already known from the team's PR #6 (which\nused the videos). The window here is generic (+-0.5 s, no tuning), but this prior knowledge\nis not zero.\n\nOutputs: reports/phase_joint/\nRun from the repo root: python -m experiments.phase_joint_experiment\n",
+  "results": [
+    {
+      "model": "MAIN  phase-aligned H+R+G + LogReg C=0.1",
+      "A_acc": 0.625,
+      "A_acc_std": 0.04658474953124561,
+      "A_bal": 0.6164021164021164,
+      "A_auc": 0.6218694885361552,
+      "B_acc": 0.5208333333333334,
+      "B_auc": 0.4779541446208113
+    },
+    {
+      "model": "ablation H only (hold trajectory)",
+      "A_acc": 0.6187500000000001,
+      "A_acc_std": 0.04473106365329976,
+      "A_bal": 0.603968253968254,
+      "A_auc": 0.6190476190476191,
+      "B_acc": 0.5,
+      "B_auc": 0.4338624338624339
+    },
+    {
+      "model": "ablation R only (release window)",
+      "A_acc": 0.55,
+      "A_acc_std": 0.045833333333333316,
+      "A_bal": 0.5333333333333334,
+      "A_auc": 0.5984126984126984,
+      "B_acc": 0.4583333333333333,
+      "B_auc": 0.5132275132275133
+    },
+    {
+      "model": "ablation G only (grasp pose)",
+      "A_acc": 0.6625,
+      "A_acc_std": 0.018162078931419464,
+      "A_bal": 0.638095238095238,
+      "A_auc": 0.6813051146384479,
+      "B_acc": 0.6041666666666666,
+      "B_auc": 0.5749559082892416
+    },
+    {
+      "model": "ablation H+R",
+      "A_acc": 0.6416666666666667,
+      "A_acc_std": 0.05,
+      "A_bal": 0.6317460317460317,
+      "A_auc": 0.6252204585537919,
+      "B_acc": 0.5416666666666666,
+      "B_auc": 0.47971781305114636
+    },
+    {
+      "model": "variant H+R+G + PCA90% + LogReg C=0.1",
+      "A_acc": 0.65,
+      "A_acc_std": 0.03461093276215866,
+      "A_bal": 0.6402116402116402,
+      "A_auc": 0.6599647266313934,
+      "B_acc": 0.6458333333333334,
+      "B_auc": 0.5608465608465609
+    },
+    {
+      "model": "variant DTW(H,R) + 5-NN",
+      "A_acc": 0.65625,
+      "A_acc_std": 0.043947964811935386,
+      "A_bal": 0.6404761904761903,
+      "A_auc": 0.724074074074074,
+      "B_acc": 0.5625,
+      "B_auc": 0.572310405643739
+    },
+    {
+      "model": "control: same joints, WHOLE episode 0-1 (no phase alignment)",
+      "A_acc": 0.6770833333333333,
+      "A_acc_std": 0.03391420957520773,
+      "A_bal": 0.6605820105820105,
+      "A_auc": 0.7416225749559082,
+      "B_acc": 0.7083333333333334,
+      "B_auc": 0.7583774250440918
+    },
+    {
+      "model": "team 4th: score>=50, inputs re-chosen in fold (honest)",
+      "A_acc": 0.6958333333333334,
+      "A_acc_std": 0.042898458920779155,
+      "A_bal": 0.6888888888888889,
+      "A_auc": 0.8095238095238095,
+      "B_acc": 0.7083333333333334,
+      "B_auc": 0.7865961199294533
+    },
+    {
+      "model": "team trajectory 8x40 + LogReg C=0.1",
+      "A_acc": 0.7187499999999999,
+      "A_acc_std": 0.038696199210430646,
+      "A_bal": 0.7055555555555555,
+      "A_auc": 0.7539682539682541,
+      "B_acc": 0.7291666666666666,
+      "B_auc": 0.7724867724867726
+    }
+  ],
+  "abs_weight_by_block": {
+    "hold": 6.209868144756545,
+    "release": 2.475291322028938,
+    "grasp": 0.6380611559048762
+  },
+  "protocols": "seeds 0-9 (protocol A), 6 blocks (protocol B)"
+}
