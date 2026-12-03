@@ -20,12 +20,14 @@ from __future__ import annotations
 
 from .data import Episode
 from .phases import segment, state_series
+from .preprocess import prepare
 
 WINDOW = 6  # frames = 0.2 s at 30 fps
 
 
 def release_features(episode: Episode) -> dict[str, float]:
     """Release features of one valid episode (raises ValueError if the hand never closes)."""
+    episode = prepare(episode)
     phases = segment(episode)
     thumb = state_series(episode, "l_hand_thumb_y")
     end = min(phases.n_frames - 1, phases.open_start + WINDOW)

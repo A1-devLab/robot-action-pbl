@@ -2,6 +2,12 @@
 
 The left-hand finger state is nearly binary (open 0, closed about pi/2), so the
 mean of the four finger joints g(t) marks when the bottle is grasped and released.
+
+Both datasets: the thresholds are fractions of the held level (90th percentile of g), not
+radians, because sim fingers stop at 0.5-1.1 rad on the object instead of about 1.57.
+On the real robot the held level is 1.53-1.57, so 1.2 / 1.57 and 0.3 / 1.57 reproduce the
+original 1.2 / 0.3 rad thresholds. Sim episodes must go through src.preprocess.prepare
+first (right arm -> 'l', 30 fps grid); demo, score and features do this.
 """
 
 from __future__ import annotations
@@ -15,8 +21,13 @@ from .data import Episode
 FPS = 30.0
 ARM = ("l_sh_p", "l_sh_r", "l_sh_y", "l_el_p", "l_wr_y", "l_wr_p", "l_wr_r")
 FINGERS = ("l_hand_index", "l_hand_middle", "l_hand_ring", "l_hand_pinky")
-OPEN_BELOW = 0.3     # g(t) below this: hand open
-CLOSED_ABOVE = 1.2   # g(t) above this: hand fully closed
+HELD_PERCENTILE = 90          # held level = this percentile of g(t)
+FULL_CLOSE = 1.57             # rad, fingers fully closed (real robot)
+FULLY_CLOSED_FROM = 1.4       # rad, a held level above this counts as fully closed
+OPEN_BELOW = 0.3 / 1.57       # g / held level below this: hand open
+CLOSED_ABOVE = 1.2 / 1.57     # g / held level above this: hand fully closed
+MIN_GRIP = 0.3                # rad; below this the hand never really closed (ratio would
+                              # blow up noise of an open hand); sim held levels are >= 0.48
 
 
 @dataclass(frozen=True)
@@ -56,16 +67,33 @@ def grip_signal(episode: Episode) -> np.ndarray:
     return np.mean([state_series(episode, f) for f in FINGERS], axis=0)
 
 
+def held_level(g: np.ndarray) -> float:
+    """Grip value of the held object. Fingers that close fully (90th percentile >= 1.4 rad,
+    every real episode: 1.53-1.57) use the nominal full close 1.57, so the real-robot
+    thresholds stay exactly 1.2 / 0.3 rad. Fingers stopped by the object (sim: 0.5-1.1 rad)
+    use their own 90th percentile."""
+    held = float(np.percentile(g, HELD_PERCENTILE))
+    return FULL_CLOSE if held >= FULLY_CLOSED_FROM else held
+
+
+def grip_ratio(episode: Episode) -> np.ndarray:
+    """g(t) divided by the held level, so open is about 0 and held about 1 in both datasets."""
+    g = grip_signal(episode)
+    held = held_level(g)
+    return g / held if held > 0 else g
+
+
 def segment(episode: Episode) -> Phases:
     """Return the hand events of the longest fully closed run.
 
     Raises ValueError if the hand never closes, so callers can handle such
     episodes explicitly instead of receiving made-up phases.
     """
-    g = grip_signal(episode)
+    g = grip_ratio(episode)
     closed = g > CLOSED_ABOVE
-    if not closed.any():
-        raise ValueError(f"{episode.episode_id}: left hand never closes (max g={g.max():.3f})")
+    if not closed.any() or grip_signal(episode).max() < MIN_GRIP:
+        raise ValueError(f"{episode.episode_id}: left hand never closes "
+                         f"(max g={grip_signal(episode).max():.3f})")
     runs, start = [], None
     for i, value in enumerate(closed):
         if value and start is None:
@@ -87,5 +115,5 @@ def segment(episode: Episode) -> Phases:
 
 def count_grasps(episode: Episode) -> int:
     """Number of open-to-closing transitions of g(t)."""
-    g = grip_signal(episode)
+    g = grip_ratio(episode)
     return int(((g[1:] > OPEN_BELOW) & (g[:-1] <= OPEN_BELOW)).sum())

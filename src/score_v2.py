@@ -33,6 +33,7 @@ from .classify import DEFAULT_THRESHOLD, EqualWeightClassifier
 from .data import Episode, load_dataset
 from .features_phase import episode_features
 from .features_release import release_features
+from .preprocess import prepare
 
 DIRECTIONS = {
     "delta_hold_l_sh_r": -1.0,
@@ -48,6 +49,7 @@ DEFAULT_PARAMS = Path(__file__).resolve().parents[1] / "reports/score_v2/params.
 
 def score_inputs_v2(episode: Episode) -> dict[str, float]:
     """The four raw v2 inputs of one valid episode (raises ValueError if no grasp)."""
+    episode = prepare(episode)
     values = {**episode_features(episode), **release_features(episode)}
     return {name: float(values[name]) for name in SCORE_FEATURES}
 

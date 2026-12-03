@@ -36,6 +36,7 @@ import pandas as pd
 from .data import Episode, load_folder
 from .features_phase import episode_features
 from .phases import segment
+from .preprocess import prepare
 
 DIRECTIONS = {
     "delta_hold_l_sh_r": -1.0,
@@ -52,6 +53,7 @@ DEFAULT_PARAMS = Path(__file__).resolve().parents[1] / "reports/score/params.jso
 
 def score_inputs(episode: Episode) -> dict[str, float]:
     """The four raw score inputs of one valid episode (raises if no grasp)."""
+    episode = prepare(episode)
     features = episode_features(episode)
     features["t_retract"] = segment(episode).seconds()["retract"]
     return {name: float(features[name]) for name in SCORE_FEATURES}
