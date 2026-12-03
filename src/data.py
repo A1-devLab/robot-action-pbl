@@ -24,6 +24,38 @@ MOTION_COLUMNS = tuple(f"{kind}.{joint}" for kind in ("state", "action") for joi
 EXPECTED_COLUMNS = ("episode_index", "frame_index", "index", "task_index", "timestamp") + MOTION_COLUMNS
 LABELS = {"fail": 0, "success": 1}
 
+# The 2nd dataset (simulation) names the same joints differently. Its columns are renamed
+# to the real-robot names while reading, so every later step sees one schema.
+# Thumb: mapped by name (sim 'thumb_aux' = auxiliary axis = real 'thumb_y' rotation). This is
+# not certain: on the working hand sim 'thumb_aux' follows the index finger more closely
+# (r 0.69) than sim 'thumb' (r 0.32), the opposite of real thumb_p/thumb_y. Treat thumb
+# channels as unreliable when comparing real and sim.
+SIM_FINGERS = {"index": "index", "middle": "middle", "ring": "ring", "pinky": "pinky",
+               "thumb": "thumb_p", "thumb_aux": "thumb_y"}
+SIM_TO_REAL = {
+    **{f"observation.state.{side}_{joint}": f"state.{side}_{joint}"
+       for side in ("l", "r") for joint in ("sh_p", "sh_r", "sh_y", "el_p", "wr_y", "wr_p", "wr_r")},
+    **{f"{prefix}.{long}_{finger}": f"{kind}.{side}_hand_{name}"
+       for prefix, kind in (("observation.state", "state"), ("action", "action"))
+       for side, long in (("l", "left"), ("r", "right"))
+       for finger, name in SIM_FINGERS.items()},
+}
+
+
+def detect_domain(columns) -> str:
+    """'real' or 'sim' when the header matches one of the two known schemas, else 'unknown'.
+
+    This is the column FORMAT, not the recording environment: demo-day CSVs all use the sim
+    format, including episodes recorded on the real robot. Tell environments apart from the
+    data itself (working hand: real left / sim right; fps: real 30 / sim about 9).
+    """
+    if set(columns) == set(EXPECTED_COLUMNS):
+        return "real"
+    if any(c.startswith("observation.state.") for c in columns) and \
+            set(SIM_TO_REAL.get(c, c) for c in columns) == set(EXPECTED_COLUMNS):
+        return "sim"
+    return "unknown"
+
 
 @dataclass
 class Episode:
@@ -34,6 +66,7 @@ class Episode:
     path: Path
     frames: list[dict[str, float]]
     summary: dict
+    domain: str = "real"
 
     def motion_inputs(self) -> list[list[float]]:
         """Return 52 state/action values per frame, excluding IDs, paths and labels.
@@ -52,6 +85,9 @@ def _read_episode(path: Path, label: int) -> Episode:
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream)
         columns = next(reader, [])
+        domain = detect_domain(columns)
+        if domain == "sim":
+            columns = [SIM_TO_REAL.get(c, c) for c in columns]
         schema_ok = len(columns) == len(set(columns)) and set(columns) == set(EXPECTED_COLUMNS)
         if not schema_ok:
             issues.append("column schema mismatch (missing, extra or duplicate columns)")
@@ -104,7 +140,7 @@ def _read_episode(path: Path, label: int) -> Episode:
     if not id_ok:
         issues.append("filename and episode_index must identify the same episode")
     summary = {
-        "episode_id": path.stem, "label": label, "class_name": path.parent.name,
+        "episode_id": path.stem, "label": label, "class_name": path.parent.name, "domain": domain,
         "path": str(path.resolve()), "n_frames": len(frames),
         "duration_sec": times[-1] - times[0] if time_ok else "",
         "n_columns": len(columns), "missing_count": missing,
@@ -113,7 +149,7 @@ def _read_episode(path: Path, label: int) -> Episode:
         "time_order_ok": time_ok, "frame_sequence_ok": frame_ok,
         "episode_id_ok": id_ok, "issues": "; ".join(issues),
     }
-    return Episode(path.stem, label, path.resolve(), frames, summary)
+    return Episode(path.stem, label, path.resolve(), frames, summary, domain)
 
 
 def load_dataset(data_dir: str | Path, *, strict: bool = True) -> list[Episode]:
@@ -212,7 +248,9 @@ def main() -> int:
         parser.exit(1, f"{error}\n")
     counts = Counter(e.label for e in episodes)
     invalid = sum(bool(e.summary["issues"]) for e in episodes)
-    print(f"Episodes: {len(episodes)} | success: {counts[1]} | fail: {counts[0]}")
+    domains = Counter(e.domain for e in episodes)
+    print(f"Episodes: {len(episodes)} | success: {counts[1]} | fail: {counts[0]} | "
+          + " | ".join(f"{d}: {n}" for d, n in sorted(domains.items())))
     print(f"Frames: {sum(len(e.frames) for e in episodes)} | invalid episodes: {invalid}")
     print(f"Summary: {output}")
     return 1 if invalid else 0
