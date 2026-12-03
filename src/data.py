@@ -26,8 +26,10 @@ LABELS = {"fail": 0, "success": 1}
 
 # The 2nd dataset (simulation) names the same joints differently. Its columns are renamed
 # to the real-robot names while reading, so every later step sees one schema.
-# Thumb: sim 'thumb' moves with the other fingers like real 'thumb_p' (flexion);
-# sim 'thumb_aux' stays apart from them like real 'thumb_y' (rotation).
+# Thumb: mapped by name (sim 'thumb_aux' = auxiliary axis = real 'thumb_y' rotation). This is
+# not certain: on the working hand sim 'thumb_aux' follows the index finger more closely
+# (r 0.69) than sim 'thumb' (r 0.32), the opposite of real thumb_p/thumb_y. Treat thumb
+# channels as unreliable when comparing real and sim.
 SIM_FINGERS = {"index": "index", "middle": "middle", "ring": "ring", "pinky": "pinky",
                "thumb": "thumb_p", "thumb_aux": "thumb_y"}
 SIM_TO_REAL = {
@@ -41,7 +43,12 @@ SIM_TO_REAL = {
 
 
 def detect_domain(columns) -> str:
-    """'real' or 'sim' when the header matches one of the two known schemas, else 'unknown'."""
+    """'real' or 'sim' when the header matches one of the two known schemas, else 'unknown'.
+
+    This is the column FORMAT, not the recording environment: demo-day CSVs all use the sim
+    format, including episodes recorded on the real robot. Tell environments apart from the
+    data itself (working hand: real left / sim right; fps: real 30 / sim about 9).
+    """
     if set(columns) == set(EXPECTED_COLUMNS):
         return "real"
     if any(c.startswith("observation.state.") for c in columns) and \
