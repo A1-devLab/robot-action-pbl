@@ -1,0 +1,72 @@
+{
+  "axes": [
+    "carry",
+    "smooth"
+  ],
+  "centers": [
+    [
+      0.4588068833681755,
+      0.8238990508383257
+    ],
+    [
+      -0.03678808843078081,
+      -0.49618570288582614
+    ],
+    [
+      -1.483709671073277,
+      -1.6197743244372518
+    ]
+  ],
+  "reference_uids": [
+    "real:episode_000001",
+    "real:episode_000003",
+    "real:episode_000004",
+    "real:episode_000005",
+    "real:episode_000006",
+    "real:episode_000007",
+    "real:episode_000008",
+    "real:episode_000010",
+    "real:episode_000011",
+    "real:episode_000012",
+    "real:episode_000013",
+    "real:episode_000015",
+    "real:episode_000018",
+    "real:episode_000019",
+    "real:episode_000021",
+    "real:episode_000025",
+    "real:episode_000028",
+    "real:episode_000035",
+    "real:episode_000044",
+    "real:episode_000045",
+    "real:episode_000048",
+    "real:episode_000002",
+    "real:episode_000009",
+    "real:episode_000014",
+    "real:episode_000016",
+    "real:episode_000017",
+    "real:episode_000020",
+    "real:episode_000022",
+    "real:episode_000023",
+    "real:episode_000024",
+    "real:episode_000026",
+    "real:episode_000027",
+    "real:episode_000029",
+    "real:episode_000030",
+    "real:episode_000031",
+    "real:episode_000032",
+    "real:episode_000033",
+    "real:episode_000034",
+    "real:episode_000036",
+    "real:episode_000037",
+    "real:episode_000038",
+    "real:episode_000039",
+    "real:episode_000040",
+    "real:episode_000041",
+    "real:episode_000042",
+    "real:episode_000043",
+    "real:episode_000046",
+    "real:episode_000047"
+  ],
+  "random_state": 42,
+  "interpretation": "cluster IDs are local to this reference; no failure-cause labels inferred"
+}

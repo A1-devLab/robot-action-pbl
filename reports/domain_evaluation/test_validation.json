@@ -1,0 +1,10 @@
+{
+  "tests_run": 46,
+  "failures": 0,
+  "errors": 0,
+  "excluded_modules": {
+    "test_lstm.py": "PyTorch/pytest unavailable",
+    "test_data_domains.py": "pytest unavailable",
+    "test_eda_real_vs_sim.py": "pytest unavailable"
+  }
+}
