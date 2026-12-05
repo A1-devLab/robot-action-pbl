@@ -1,0 +1,71 @@
+{
+  "axes": [
+    "carry",
+    "smooth",
+    "release"
+  ],
+  "centers": [
+    [
+      0.14059626977535322,
+      0.0332963579106014,
+      1.7824392105824123
+    ],
+    [
+      0.38137586855805045,
+      -1.5575296311514626,
+      -0.03867019288692874
+    ],
+    [
+      -0.15849702810507132,
+      0.49349959046069874,
+      -0.4123342919874383
+    ]
+  ],
+  "reference_uids": [
+    "sim:episode_000011",
+    "sim:episode_000013",
+    "sim:episode_000014",
+    "sim:episode_000016",
+    "sim:episode_000017",
+    "sim:episode_000018",
+    "sim:episode_000019",
+    "sim:episode_000022",
+    "sim:episode_000023",
+    "sim:episode_000025",
+    "sim:episode_000026",
+    "sim:episode_000029",
+    "sim:episode_000034",
+    "sim:episode_000035",
+    "sim:episode_000037",
+    "sim:episode_000038",
+    "sim:episode_000040",
+    "sim:episode_000041",
+    "sim:episode_000042",
+    "sim:episode_000045",
+    "sim:episode_000046",
+    "sim:episode_000047",
+    "sim:episode_000050",
+    "sim:episode_000051",
+    "sim:episode_000053",
+    "sim:episode_000055",
+    "sim:episode_000003",
+    "sim:episode_000004",
+    "sim:episode_000006",
+    "sim:episode_000007",
+    "sim:episode_000009",
+    "sim:episode_000012",
+    "sim:episode_000015",
+    "sim:episode_000021",
+    "sim:episode_000024",
+    "sim:episode_000027",
+    "sim:episode_000030",
+    "sim:episode_000031",
+    "sim:episode_000033",
+    "sim:episode_000036",
+    "sim:episode_000048",
+    "sim:episode_000049",
+    "sim:episode_000052"
+  ],
+  "random_state": 42,
+  "interpretation": "cluster IDs are local to this reference; no failure-cause labels inferred"
+}

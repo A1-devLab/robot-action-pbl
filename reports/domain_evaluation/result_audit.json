@@ -1,0 +1,10 @@
+{
+  "episodes": 91,
+  "prediction_rows": 2184,
+  "outer_model_fits": 84,
+  "lstm_fits": 21,
+  "metrics_recomputed": true,
+  "outer_splits_disjoint": true,
+  "inner_splits_disjoint": true,
+  "source_csvs_match_preprocess_branch": true
+}

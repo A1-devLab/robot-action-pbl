@@ -1,0 +1,39 @@
+{
+  "main": "77338214ba70de622f33333f8811d68ce7eb6d54",
+  "preprocess": "0da15b25c89f0e5295a50acffb7cf0a55d1148e9",
+  "lstm_pr": "abe01beb4f3f9f82b137a756ae1e0804239bfa4c",
+  "backend": "numpy",
+  "epochs": 150,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "python": "3.14.3",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "sklearn": "1.9.1",
+  "sequence_shape": [
+    91,
+    40,
+    8
+  ],
+  "channels": [
+    "l_sh_p",
+    "l_sh_r",
+    "l_sh_y",
+    "l_el_p",
+    "l_wr_y",
+    "l_wr_p",
+    "l_wr_r",
+    "grip"
+  ],
+  "labels": "repository folder labels; no manual video relabeling",
+  "caveats": [
+    "v2 thumb correspondence is unresolved",
+    "v2 feature selection previously used real labels",
+    "same-domain and pooled task8 results are descriptive, not held-out accuracy",
+    "grip is upstream held-level ratio and may exceed 1; no added clipping",
+    "NumPy backend is a separate LSTM implementation, not a PyTorch reproduction"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "torch": "2.15.0+cpu",
+  "predictions": 2184,
+  "fits": 84,
+  "metrics_recomputed": true,
+  "identical_data_and_splits": true,
+  "non_lstm_predictions_unchanged": true,
+  "task8_unchanged": true,
+  "tests_passed": 5,
+  "tests_failed": [
+    "test_learns_a_simple_sequence_rule('mean',)"
+  ]
+}

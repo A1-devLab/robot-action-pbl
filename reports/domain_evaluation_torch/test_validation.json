@@ -1,0 +1,24 @@
+{
+  "torch_version": "2.15.0+cpu",
+  "checks": {
+    "test_learns_a_simple_sequence_rule('last',)": "passed",
+    "test_learns_a_simple_sequence_rule('mean',)": "Traceback (most recent call last):\n  File \"<stdin>\", line 12, in <module>\n  File \"tests/test_lstm.py\", line 17, in test_learns_a_simple_sequence_rule\n    assert (model.predict(X[30:]) == y[30:]).mean() >= 0.9\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+    "test_same_seed_gives_same_predictions()": "passed",
+    "test_augmentation_keeps_shape_and_labels()": "passed",
+    "test_early_stopping_keeps_best_validation_epoch()": "passed",
+    "scaler_excludes_internal_validation": "passed"
+  },
+  "synthetic_diagnostics": {
+    "last": {
+      "accuracy": 1.0,
+      "loss_start": 0.7814109921455383,
+      "loss_end": 0.02288895472884178
+    },
+    "mean": {
+      "accuracy": 0.8,
+      "loss_start": 0.7189263105392456,
+      "loss_end": 0.08082780241966248
+    }
+  },
+  "method": "Original assertions called directly without pytest; test source unmodified"
+}
