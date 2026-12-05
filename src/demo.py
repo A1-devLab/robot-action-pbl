@@ -37,6 +37,7 @@ from .data import Episode, load_dataset, load_folder
 from .features_phase import episode_features
 from .features_release import release_features
 from .phases import segment
+from .preprocess import prepare
 from .score import DEFAULT_PARAMS as V1_PARAMS, SCORE_FEATURES as V1_FEATURES, QualityScore
 
 REFERENCE_DIR = Path(__file__).resolve().parents[1] / "data"
@@ -58,6 +59,7 @@ class Pipeline:
 
 def episode_inputs(episode: Episode) -> dict[str, float]:
     """10 phase features, phase durations t_reach ... t_retract and release features."""
+    episode = prepare(episode)   # sim: right arm -> left, 9.4 -> 30 fps; real: unchanged
     values = episode_features(episode)
     values.update({f"t_{name}": seconds for name, seconds in segment(episode).seconds().items()})
     values.update(release_features(episode))

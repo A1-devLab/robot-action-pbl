@@ -22,6 +22,7 @@ import pandas as pd
 
 from .data import Episode
 from .phases import ARM, FPS, segment, state_series
+from .preprocess import prepare
 
 FEATURE_NAMES = (
     "pose_grasp_l_sh_r", "pose_grasp_l_wr_p", "pose_grasp_l_wr_r", "speed_at_grasp",
@@ -51,6 +52,7 @@ def count_runs(mask: np.ndarray, min_length: int) -> int:
 
 
 def episode_features(episode: Episode) -> dict[str, float]:
+    episode = prepare(episode)   # working arm -> left, 30 fps grid (no-op for real episodes)
     p = segment(episode)
     S = {j: state_series(episode, j) for j in ARM}
     speed = np.sqrt(sum(velocity(S[j]) ** 2 for j in ARM))
@@ -77,6 +79,7 @@ def extract_phase_features(episodes: list[Episode]) -> tuple[pd.DataFrame, pd.Se
     """Return X (10 phase features), y and metadata, like features.extract_features."""
     rows, metadata = [], []
     for episode in episodes:
+        episode = prepare(episode)
         rows.append(episode_features(episode))
         p = segment(episode)
         metadata.append({"episode_id": episode.episode_id, **{f"t_{k}": v for k, v in p.seconds().items()}})
