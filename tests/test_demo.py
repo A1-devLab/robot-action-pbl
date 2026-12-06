@@ -6,11 +6,12 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from src import score_v2
+from src import score_shared, score_v2
 from src.cluster import CLUSTER_INPUTS, PhaseClusterer
 from src.cluster_v2 import AXES, MechanismClusterer
+from src.cluster_v3 import AXES as AXES_V3, SharedClusterer
 from src.data import EXPECTED_COLUMNS, load_folder
-from src.demo import NO_GRASP_CLUSTER, build_pipeline, pipeline_v1, pipeline_v2, run, summarize
+from src.demo import NO_GRASP_CLUSTER, build_pipeline, pipeline_v1, pipeline_v2, pipeline_v3, run, summarize
 from src.phases import FINGERS
 from src.score import QualityScore
 
@@ -45,6 +46,14 @@ def synthetic_v2_clusterer():
     return MechanismClusterer().fit(Z)
 
 
+def synthetic_v3_clusterer():
+    rng = np.random.default_rng(0)
+    centres = [(0.3, 0.6, 0.2), (-1.5, 0.0, 0.1), (0.6, -1.0, -0.3)]
+    Z = pd.DataFrame(np.vstack([np.array(c) + rng.normal(0, 0.15, (12, 3)) for c in centres]),
+                     columns=list(AXES_V3))
+    return SharedClusterer().fit(Z)
+
+
 class SyntheticDemoTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -75,6 +84,11 @@ class SyntheticDemoTests(unittest.TestCase):
         pipeline = pipeline_v2(score_v2.load(), synthetic_v2_clusterer())
         self.check(run(load_folder(self.root), pipeline), ("sub_carry", "sub_smooth", "sub_release"))
 
+    def test_v3_pipeline(self):
+        table = run(load_folder(self.root), pipeline_v3(score_shared.load(), synthetic_v3_clusterer()))
+        self.check(table, ("sub_grasp", "sub_carry", "sub_release"))
+        self.assertEqual(table.set_index("episode_id").loc["trial_a", "environment"], "real")
+
     def test_v1_pipeline(self):
         pipeline = pipeline_v1(QualityScore.load(), synthetic_v1_clusterer())
         self.check(run(load_folder(self.root), pipeline), ("sub_carry", "sub_smooth", "sub_exit"))
@@ -95,6 +109,17 @@ class RealDataDemoTests(unittest.TestCase):
             self.assertGreater(table["correct"].astype(bool).mean(), min_accuracy)
             self.assertEqual(sorted(table["cluster"].astype(int).value_counts().tolist()), sizes)
             self.assertIn("accuracy", summarize(table))
+
+    @unittest.skipUnless((ROOT / "data_sim/success").is_dir(), "sim dataset not present")
+    def test_v3_on_both_environments(self):
+        pipeline = build_pipeline("v3")
+        for folder, environment, min_accuracy, sizes in (("data", "real", 0.65, [13, 13, 22]),
+                                                         ("data_sim", "sim", 0.7, [8, 17, 18])):
+            table = run(load_folder(ROOT / folder), pipeline)
+            self.assertTrue((table["status"] == "ok").all())
+            self.assertTrue((table["environment"] == environment).all())
+            self.assertGreater(table["correct"].astype(bool).mean(), min_accuracy)
+            self.assertEqual(sorted(table["cluster"].astype(int).value_counts().tolist()), sizes)
 
 
 if __name__ == "__main__":

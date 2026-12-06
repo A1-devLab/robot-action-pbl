@@ -1,0 +1,118 @@
+{
+  "environments": {
+    "pooled": {
+      "directions": {
+        "delta_hold_l_sh_r": -1.0,
+        "pose_release_l_el_p": 1.0,
+        "rev_elp_hold": -1.0,
+        "pose_grasp_l_wr_r": 1.0,
+        "lower_amount": 1.0
+      },
+      "mean": {
+        "delta_hold_l_sh_r": -0.2800771513172161,
+        "pose_release_l_el_p": -1.0224660613553114,
+        "rev_elp_hold": 2.3626373626373627,
+        "pose_grasp_l_wr_r": 0.1730141462014652,
+        "lower_amount": 0.1789370006959707
+      },
+      "std": {
+        "delta_hold_l_sh_r": 0.09711474704369877,
+        "pose_release_l_el_p": 0.30072162140681324,
+        "rev_elp_hold": 1.78218586317806,
+        "pose_grasp_l_wr_r": 0.10051431341714825,
+        "lower_amount": 0.09907145416460111
+      },
+      "std_s": 0.34663866844643204,
+      "threshold": 50.0,
+      "groups": {
+        "grasp": [
+          "pose_grasp_l_wr_r"
+        ],
+        "carry": [
+          "delta_hold_l_sh_r",
+          "rev_elp_hold"
+        ],
+        "release": [
+          "pose_release_l_el_p",
+          "lower_amount"
+        ]
+      }
+    },
+    "real": {
+      "directions": {
+        "delta_hold_l_sh_r": -1.0,
+        "pose_release_l_el_p": 1.0,
+        "rev_elp_hold": -1.0,
+        "pose_grasp_l_wr_r": 1.0,
+        "lower_amount": 1.0
+      },
+      "mean": {
+        "delta_hold_l_sh_r": -0.34800091673333333,
+        "pose_release_l_el_p": -0.7535031510416667,
+        "rev_elp_hold": 3.5625,
+        "pose_grasp_l_wr_r": 0.09118746814583334,
+        "lower_amount": 0.259193813125
+      },
+      "std": {
+        "delta_hold_l_sh_r": 0.07894341098773833,
+        "pose_release_l_el_p": 0.09742308556144141,
+        "rev_elp_hold": 1.5930349703213256,
+        "pose_grasp_l_wr_r": 0.06104110714962197,
+        "lower_amount": 0.051573000162879
+      },
+      "std_s": 0.5315987493912041,
+      "threshold": 50.0,
+      "groups": {
+        "grasp": [
+          "pose_grasp_l_wr_r"
+        ],
+        "carry": [
+          "delta_hold_l_sh_r",
+          "rev_elp_hold"
+        ],
+        "release": [
+          "pose_release_l_el_p",
+          "lower_amount"
+        ]
+      }
+    },
+    "sim": {
+      "directions": {
+        "delta_hold_l_sh_r": -1.0,
+        "pose_release_l_el_p": 1.0,
+        "rev_elp_hold": -1.0,
+        "pose_grasp_l_wr_r": 1.0,
+        "lower_amount": 1.0
+      },
+      "mean": {
+        "delta_hold_l_sh_r": -0.20425527364341084,
+        "pose_release_l_el_p": -1.3227037286821706,
+        "rev_elp_hold": 1.0232558139534884,
+        "pose_grasp_l_wr_r": 0.26435555426356594,
+        "lower_amount": 0.08934800077519381
+      },
+      "std": {
+        "delta_hold_l_sh_r": 0.0458630883385748,
+        "pose_release_l_el_p": 0.09945935750688342,
+        "rev_elp_hold": 0.6984491822177306,
+        "pose_grasp_l_wr_r": 0.03747459531076946,
+        "lower_amount": 0.050855049138625506
+      },
+      "std_s": 0.404434870756398,
+      "threshold": 50.0,
+      "groups": {
+        "grasp": [
+          "pose_grasp_l_wr_r"
+        ],
+        "carry": [
+          "delta_hold_l_sh_r",
+          "rev_elp_hold"
+        ],
+        "release": [
+          "pose_release_l_el_p",
+          "lower_amount"
+        ]
+      }
+    }
+  }
+}

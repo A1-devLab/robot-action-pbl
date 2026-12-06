@@ -1,10 +1,18 @@
 """Demo day: classify (task 2), cluster (task 3) and score (task 4) every CSV in a folder.
 
-    python -m src.demo --data-dir <folder> [--version v2|v1] [--output reports/demo/results.csv]
+    python -m src.demo --data-dir <folder> [--version v3|v2|v1] [--output reports/demo/results.csv]
 
 Input   : a folder of CSVs with any file names (labels unknown), or a folder with
-          success/ and fail/ (labels known -> accuracy is printed as well).
-v2 (default)
+          success/ and fail/ (labels known -> accuracy is printed as well). Real-robot and
+          simulation episodes may be mixed; each file's environment is detected from its
+          frame rate (src.preprocess.environment), not from its columns.
+v3 (default, both environments)
+  Task 4: quality score v3, grasp + carry + release (src.score_shared, reports/score_v3/params.json):
+          5 inputs that point the same way in real and sim, z-scored against the reference of
+          the episode's own environment
+  Task 2: success if score >= 50
+  Task 3: SharedClusterer on the three v3 sub-scores (src.cluster_v3), fitted on data/ + data_sim/
+v2 (real-robot model)
   Task 4: quality score v2, carry + smooth + release (src.score_v2, reports/score_v2/params.json)
   Task 2: success if score >= 50 (5th model)
   Task 3: MechanismClusterer on the three v2 sub-scores (src.cluster_v2)
@@ -29,18 +37,22 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import balanced_accuracy_score, confusion_matrix
 
-from . import score_v2
+from . import score_shared, score_v2
 from .classify import DEFAULT_THRESHOLD, EqualWeightClassifier, predict_from_score
 from .cluster import CLUSTER_INPUTS, PhaseClusterer, cluster_inputs
 from .cluster_v2 import MechanismClusterer
+from .cluster_v3 import SharedClusterer
 from .data import Episode, load_dataset, load_folder
 from .features_phase import episode_features
 from .features_release import release_features
 from .phases import segment
-from .preprocess import prepare
+from .preprocess import environment, prepare
 from .score import DEFAULT_PARAMS as V1_PARAMS, SCORE_FEATURES as V1_FEATURES, QualityScore
+from .score_env import EnvironmentScore
+from .score_shared import release_speed
 
 REFERENCE_DIR = Path(__file__).resolve().parents[1] / "data"
+SIM_REFERENCE_DIR = Path(__file__).resolve().parents[1] / "data_sim"
 NO_GRASP_CLUSTER = -1
 NO_GRASP_NAME = "no grasp"
 
@@ -58,11 +70,13 @@ class Pipeline:
 
 
 def episode_inputs(episode: Episode) -> dict[str, float]:
-    """10 phase features, phase durations t_reach ... t_retract and release features."""
+    """10 phase features, phase durations t_reach ... t_retract, release features and the
+    arm speed around release (v3 candidates)."""
     episode = prepare(episode)   # sim: right arm -> left, 9.4 -> 30 fps; real: unchanged
     values = episode_features(episode)
     values.update({f"t_{name}": seconds for name, seconds in segment(episode).seconds().items()})
     values.update(release_features(episode))
+    values.update(release_speed(episode))
     return {name: float(value) for name, value in values.items()}
 
 
@@ -83,10 +97,35 @@ def pipeline_v2(score_model: EqualWeightClassifier, clusterer: MechanismClustere
         None if clusterer is None else clusterer.name)
 
 
-def build_pipeline(version: str = "v2", reference_dir: Path = REFERENCE_DIR,
-                   params: Path | None = None) -> Pipeline:
+def pipeline_v3(score_model: EnvironmentScore, clusterer: SharedClusterer | None) -> Pipeline:
+    """F must carry an 'environment' column (run() adds it); the score of every row is taken
+    against the reference of its own environment."""
+    features = list(score_model.directions)
+    groups = list(score_model.groups)
+    return Pipeline(
+        "v3", tuple(features),
+        lambda F: score_model.breakdown(F[features], F["environment"].to_numpy()),
+        tuple(f"sub_{g}" for g in groups),
+        None if clusterer is None else (lambda F: clusterer.predict(
+            score_model.group_z(F[features], F["environment"].to_numpy()))),
+        None if clusterer is None else clusterer.name)
+
+
+def build_pipeline(version: str = "v3", reference_dir: Path = REFERENCE_DIR,
+                   params: Path | None = None, sim_reference_dir: Path = SIM_REFERENCE_DIR) -> Pipeline:
     """Load the fixed score statistics and fit the clusterer on the reference episodes.
     If the reference episodes cannot be used, clustering is skipped with a warning."""
+    if version == "v3":
+        score_model = score_shared.load(params or score_shared.DEFAULT_PARAMS)
+        try:
+            reference = load_dataset(reference_dir) + load_dataset(sim_reference_dir)
+            F = pd.DataFrame([score_shared.candidate_inputs(e) for e in reference])
+            env = np.array([environment(e) for e in reference])
+            clusterer = SharedClusterer().fit(score_model.group_z(F, env))
+        except (OSError, ValueError) as error:
+            print(f"WARNING: clustering skipped, reference data could not be used ({error})")
+            clusterer = None
+        return pipeline_v3(score_model, clusterer)
     if version == "v1":
         score_model = QualityScore.load(params or V1_PARAMS)
     elif version == "v2":
@@ -111,11 +150,13 @@ def run(episodes: list[Episode], pipeline: Pipeline, threshold: float = DEFAULT_
     """One row per episode with status, prediction, score, sub-scores and cluster."""
     rows = []
     for episode in episodes:
-        row = {"episode_id": episode.episode_id, "label": episode.label, "status": "ok"}
+        row = {"episode_id": episode.episode_id, "label": episode.label, "status": "ok",
+               "environment": pd.NA}
         if episode.summary["issues"]:
             row["status"] = f"invalid: {episode.summary['issues']}"
         else:
             try:
+                row["environment"] = environment(episode)
                 row.update(episode_inputs(episode))
             except ValueError as error:
                 row["status"] = "no_grasp" if "never closes" in str(error) else f"error: {error}"
@@ -154,7 +195,7 @@ def run(episodes: list[Episode], pipeline: Pipeline, threshold: float = DEFAULT_
         known = (table["label"] >= 0) & has_score
         table["correct"] = pd.Series(pd.NA, index=table.index, dtype="boolean")
         table.loc[known, "correct"] = (table.loc[known, "prediction"] == "success") == (table.loc[known, "label"] == 1)
-    first = (["episode_id", "status", "prediction", "label", "score"] + list(pipeline.sub_columns)
+    first = (["episode_id", "environment", "status", "prediction", "label", "score"] + list(pipeline.sub_columns)
              + ["cluster", "cluster_name"] + (["correct"] if "correct" in table else []))
     return table[first + [c for c in table.columns if c not in first]]
 
@@ -182,22 +223,24 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Classify, cluster and score every CSV in a folder.")
     parser.add_argument("--data-dir", type=Path, required=True,
                         help="folder of CSVs, or a folder with success/ and fail/")
-    parser.add_argument("--version", choices=["v2", "v1"], default="v2")
+    parser.add_argument("--version", choices=["v3", "v2", "v1"], default="v3")
     parser.add_argument("--reference-dir", type=Path, default=REFERENCE_DIR,
-                        help="labeled reference episodes used to fit the clusterer (default: repo data/)")
+                        help="real-robot reference episodes used to fit the clusterer (default: repo data/)")
+    parser.add_argument("--sim-reference-dir", type=Path, default=SIM_REFERENCE_DIR,
+                        help="simulation reference episodes, v3 only (default: repo data_sim/)")
     parser.add_argument("--params", type=Path, default=None, help="score statistics JSON (default per version)")
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     parser.add_argument("--output", type=Path, default=Path("reports/demo/results.csv"))
     args = parser.parse_args()
 
     episodes = load_folder(args.data_dir)
-    pipeline = build_pipeline(args.version, args.reference_dir, args.params)
+    pipeline = build_pipeline(args.version, args.reference_dir, args.params, args.sim_reference_dir)
     table = run(episodes, pipeline, args.threshold)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     table.round(4).to_csv(args.output, index=False)
 
     pd.set_option("display.width", 220)
-    shown = (["episode_id", "status", "prediction", "score"] + list(pipeline.sub_columns) + ["cluster", "cluster_name"]
+    shown = (["episode_id", "environment", "status", "prediction", "score"] + list(pipeline.sub_columns) + ["cluster", "cluster_name"]
              + (["label", "correct"] if (table["label"] >= 0).any() else []))
     view = table[[c for c in shown if c in table]].copy()
     view["status"] = view["status"].str.slice(0, 40)

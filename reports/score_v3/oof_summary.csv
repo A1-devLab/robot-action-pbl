@@ -1,0 +1,7 @@
+subset,environment,n,accuracy,accuracy_sd,auc,auc_sd
+all,real,48,0.688,0.045,0.769,0.036
+all,sim,43,0.752,0.04,0.747,0.05
+all,both,91,0.718,0.041,0.751,0.042
+without ambiguous,real,48,0.688,0.045,0.769,0.036
+without ambiguous,sim,35,0.733,0.036,0.707,0.07
+without ambiguous,both,83,0.707,0.04,0.741,0.045
