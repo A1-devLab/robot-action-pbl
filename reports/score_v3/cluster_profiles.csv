@@ -1,0 +1,4 @@
+cluster,name,n,centre_grasp,centre_carry,centre_release,success_rate,n_real,success_rate_real,n_sim,success_rate_sim
+0,steady carry and placement,40,0.287,0.535,0.157,0.7,22,0.773,18,0.611
+1,atypical grasp posture,21,-1.415,0.005,0.087,0.286,13,0.308,8,0.25
+2,hesitant carry,30,0.636,-0.719,-0.28,0.333,13,0.462,17,0.235

@@ -35,6 +35,8 @@ order (reports/cluster) and t_retract happens after the object is already releas
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -55,6 +57,8 @@ GROUP_OF = {
     "speed_at_release": "release", "speed_after_release": "release",
 }
 CANDIDATES = tuple(GROUP_OF)
+GROUP_ORDER = ("grasp", "carry", "release", "other")
+DEFAULT_PARAMS = Path(__file__).resolve().parents[1] / "reports/score_v3/params.json"
 
 
 def release_speed(episode: Episode) -> dict[str, float]:
@@ -119,9 +123,10 @@ class SharedScore:
     def fit(self, F: pd.DataFrame, y, env) -> "SharedScore":
         env = np.asarray(env)
         self.directions_ = select_shared_inputs(F, y, env, self.k, self.max_corr)
-        groups: dict[str, list[str]] = {}
+        groups: dict[str, list[str]] = {g: [] for g in GROUP_ORDER}
         for c in self.directions_:
-            groups.setdefault(GROUP_OF.get(c, "other"), []).append(c)
+            groups[GROUP_OF.get(c, "other")].append(c)
+        groups = {g: c for g, c in groups.items() if c}
         self.model_ = EnvironmentScore(directions=self.directions_,
                                        groups={g: tuple(c) for g, c in groups.items()}).fit(F, env)
         return self
@@ -141,3 +146,9 @@ class SharedScore:
     def fit_unlabeled(self, F: pd.DataFrame, name: str) -> "SharedScore":
         self.model_.fit_unlabeled(F, name)
         return self
+
+
+def load(path: str | Path = DEFAULT_PARAMS) -> EnvironmentScore:
+    """The demo model: inputs, directions and per-environment reference statistics fitted on
+    all labelled real + sim episodes (experiments/score_v3_report.py writes the file)."""
+    return EnvironmentScore.load(path)

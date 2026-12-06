@@ -62,6 +62,9 @@ robot-action-pbl/
 │   ├── features_release.py # 놓는 순간 특징 (엄지 펴는 속도)
 │   ├── score_v2.py        # 과제 4·2: 품질 점수 v2와 5차 분류기
 │   ├── cluster_v2.py      # 과제 3: 군집 v2 (옮기기·매끄러움·놓기)
+│   ├── score_env.py       # 환경별 기준 점수 (real·sim)
+│   ├── score_shared.py    # 과제 4·2: 두 환경 공통 점수 v3
+│   ├── cluster_v3.py      # 과제 3: 군집 v3 (잡기·옮기기·놓기, 두 환경)
 │   └── demo.py            # 데모데이: 분류·군집·점수 한 번에 실행
 ├── experiments/           # 모델 비교 실험·영상 근거 그림 스크립트
 ├── tests/
@@ -180,7 +183,7 @@ score = 100 × Φ(s / std_s)                   (Φ: 표준정규 누적분포)
   - **B형 (7개, 19~48번)**: 바닥에 세웠지만 손을 펴는 0.1~0.3초 사이에 손가락이 밀어 넘어뜨림
 - 자세한 내용·그림·재생성 방법: [영상 근거](reports/video_evidence/README.md)
 
-### 5차 모델: 점수 v2, 분류기 v2, 군집 v2 (데모 기본값)
+### 5차 모델: 점수 v2, 분류기 v2, 군집 v2 (real 전용)
 
 B형 실패는 손을 펴는 순간에 일어나는데, 4차까지의 특징은 그 순간을 보지 못합니다. 그래서 그 순간을 재는 로그 특징을 추가했습니다.
 
@@ -206,24 +209,35 @@ B형 실패는 손을 펴는 순간에 일어나는데, 4차까지의 특징은 
 .\.venv\Scripts\python.exe -m experiments.fifth_model_release
 ```
 
+### v3: 두 환경 공통 점수·분류·군집 (데모 기본값)
+
+real과 sim이 섞인 시연 데이터를 위해, 두 환경에서 방향이 같은 입력 5개만 쓰고 각 에피소드를 자기 환경 기준으로 점수화합니다. 군집은 잡기·옮기기·놓기 하위 점수 3개로 만듭니다.
+
+- 섞은 5-fold CV(학습 fold 안에서 입력 선택): 전체 정확도 0.718, real 안 AUC 0.769, sim 안 AUC 0.747. v2는 sim 안 AUC 0.520입니다.
+- 군집과 환경의 ARI는 −0.003입니다(v2 pooled는 0.689). 성공률은 두 환경 모두에서 군집 0 > 1, 2 순서입니다.
+- 자세한 내용·한계: [v3 보고서](reports/score_v3/README.md)
+
 ### 데모 실행 (데모데이)
 
 `src/demo.py`는 지정한 폴더 바로 아래의 모든 CSV(하위 폴더는 `success/`, `fail/`만 인식)에 분류(과제 2), 군집(과제 3), 품질 점수(과제 4)를 한 번에 적용합니다.
 
 ```powershell
-# 라벨 없는 CSV 폴더 (파일 이름 제한 없음), 기본값 v2
+# 라벨 없는 CSV 폴더 (파일 이름 제한 없음, real·sim 섞여도 됨), 기본값 v3
 .\.venv\Scripts\python.exe -m src.demo --data-dir <테스트 데이터 폴더>
+# 5차 모델(real 전용)로 실행
+.\.venv\Scripts\python.exe -m src.demo --data-dir <테스트 데이터 폴더> --version v2
 # 4차 모델·PR #4 점수·PR #3 군집으로 실행
 .\.venv\Scripts\python.exe -m src.demo --data-dir <테스트 데이터 폴더> --version v1
 # success/, fail/ 폴더가 있으면 정확도·혼동행렬도 출력
 .\.venv\Scripts\python.exe -m src.demo --data-dir data
 ```
 
-- 군집 모델은 실행할 때 `data/`의 기준 에피소드 48개로 다시 학습합니다(결과 고정, 약 1초). 저장된 모델 파일이 필요 없습니다.
-- 품질 점수는 고정 기준 통계를 씁니다: v2는 `reports/score_v2/params.json`, v1은 `reports/score/params.json`.
+- 군집 모델은 실행할 때 기준 에피소드로 다시 학습합니다(결과 고정, 몇 초). v3는 `data/`와 `data_sim/`의 91개, v1·v2는 `data/`의 48개를 씁니다. 저장된 모델 파일이 필요 없습니다.
+- 환경(real/sim)은 파일마다 프레임 속도로 판별해 `environment` 열에 표시합니다.
+- 품질 점수는 고정 기준 통계를 씁니다: v3는 `reports/score_v3/params.json`, v2는 `reports/score_v2/params.json`, v1은 `reports/score/params.json`.
 - 결과는 `reports/demo/results.csv`에 저장됩니다(`--output`으로 변경 가능, Git 제외).
   - 공통 열: `status`, `prediction`, `score`, `cluster`, `cluster_name`, 입력 특징
-  - 하위 점수 열: v2는 `sub_carry`, `sub_smooth`, `sub_release`, v1은 `sub_carry`, `sub_smooth`, `sub_exit`
+  - 하위 점수 열: v3는 `sub_grasp`, `sub_carry`, `sub_release`, v2는 `sub_carry`, `sub_smooth`, `sub_release`, v1은 `sub_carry`, `sub_smooth`, `sub_exit`
 - `status`는 `ok`, `no_grasp`(손이 닫히지 않음 → 실패, 0점), `invalid`(파일 검사 실패), `error`(그 파일만 처리 실패)입니다. 파일 하나가 잘못돼도 나머지는 계속 처리합니다.
 - `data/`를 쓸 수 없으면 경고를 출력하고 군집 없이 분류·점수만 계산합니다.
 
