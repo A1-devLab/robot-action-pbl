@@ -1,0 +1,14 @@
+variant,auc_real,auc_sim,auc_real_sd,auc_sim_sd,accuracy_real,accuracy_sim,splits_better_than_v3_real,splits_better_than_v3_sim
+"v3: shared direction, k=5, equal weights",0.794,0.72,0.027,0.046,0.703,0.715,0,0
+k=2,0.723,0.595,0.057,0.057,0.631,0.575,15,5
+k=3,0.755,0.652,0.043,0.054,0.672,0.626,33,20
+k=4,0.773,0.69,0.036,0.044,0.695,0.652,49,45
+k=6,0.799,0.708,0.027,0.032,0.718,0.683,114,59
+k=7,0.8,0.698,0.028,0.035,0.717,0.68,118,52
+all inputs with a shared direction,0.799,0.697,0.029,0.036,0.717,0.679,112,53
+"k=5, ranked by mean strength",0.797,0.696,0.027,0.043,0.712,0.705,85,52
+"k=5, strength weights",0.783,0.67,0.029,0.041,0.707,0.638,56,14
+"ablation: chosen per environment, k=5",0.772,0.628,0.032,0.048,0.683,0.575,52,14
+"ablation: chosen per environment, k=3",0.777,0.564,0.033,0.06,0.689,0.543,71,4
+"baseline: logistic regression, 13 inputs, C=1",0.744,0.659,0.03,0.036,0.673,0.626,15,26
+"baseline: logistic regression, 13 inputs, C=0.1",0.76,0.65,0.024,0.035,0.681,0.633,23,17

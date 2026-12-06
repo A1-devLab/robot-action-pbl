@@ -1,0 +1,4 @@
+test,environment,observed_auc,null_mean,null_sd,null_p95,n_permutations,p_value
+sim labels shuffled,sim,0.7474,0.4927,0.1008,0.6607,1000,0.005
+real labels shuffled,real,0.769,0.5103,0.0914,0.6632,1000,0.002
+sim labels shuffled within episode number mod 3,sim,0.7474,0.4776,0.0883,0.6232,500,0.002

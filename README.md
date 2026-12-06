@@ -216,6 +216,7 @@ real과 sim이 섞인 시연 데이터를 위해, 두 환경에서 방향이 같
 
 - 섞은 5-fold CV(학습 fold 안에서 입력 선택): 전체 정확도 0.718, real 안 AUC 0.769, sim 안 AUC 0.747. v2는 sim 안 AUC 0.520입니다.
 - 군집과 환경의 ARI는 −0.003입니다(v2 pooled는 0.689). 성공률은 두 환경 모두에서 군집 0 > 1, 2 순서입니다.
+- 검증: 분할 200개로는 real 안 AUC 0.79, sim 안 AUC 0.72이고, 라벨을 섞는 순열 검정에서 sim p = 0.005, real p = 0.002입니다. k와 설계 선택에 따른 차이, 군집 축 비교도 보고서에 있습니다(`experiments/score_v3_checks.py`).
 - 자세한 내용·한계: [v3 보고서](reports/score_v3/README.md)
 
 ### 데모 실행 (데모데이)
