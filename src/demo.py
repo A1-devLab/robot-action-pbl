@@ -5,7 +5,10 @@
 Input   : a folder of CSVs with any file names (labels unknown), or a folder with
           success/ and fail/ (labels known -> accuracy is printed as well). Real-robot and
           simulation episodes may be mixed; each file's environment is detected from its
-          frame rate (src.preprocess.environment), not from its columns.
+          data (src.preprocess: majority of frame rate, finger state and working hand), not
+          from its columns, and thumb columns that arrive swapped are put back. Result
+          columns environment, environment_votes, source_fps, working_side, thumb_swapped;
+          with labels, accuracy is also printed per environment.
 v3 (default, both environments)
   Task 4: quality score v3, grasp + carry + release (src.score_shared, reports/score_v3/params.json):
           5 inputs that point the same way in real and sim, z-scored against the reference of
@@ -78,6 +81,15 @@ def episode_inputs(episode: Episode) -> dict[str, float]:
     values.update(release_features(episode))
     values.update(release_speed(episode))
     return {name: float(value) for name, value in values.items()}
+
+
+def environment_info(episode: Episode) -> dict:
+    """What src.preprocess found out about one prepared episode (shown in the results)."""
+    s = episode.summary
+    return {"environment": s["environment"],
+            "environment_votes": ", ".join(f"{k}={v}" for k, v in s["environment_votes"].items()),
+            "source_fps": round(float(s["fps"]), 2), "working_side": s["working_side"],
+            "thumb_swapped": bool(s["thumb_swapped"])}
 
 
 def pipeline_v1(score_model: QualityScore, clusterer: PhaseClusterer | None) -> Pipeline:
@@ -156,8 +168,9 @@ def run(episodes: list[Episode], pipeline: Pipeline, threshold: float = DEFAULT_
             row["status"] = f"invalid: {episode.summary['issues']}"
         else:
             try:
-                row["environment"] = environment(episode)
-                row.update(episode_inputs(episode))
+                prepared = prepare(episode)
+                row.update(environment_info(prepared))
+                row.update(episode_inputs(prepared))
             except ValueError as error:
                 row["status"] = "no_grasp" if "never closes" in str(error) else f"error: {error}"
             except Exception as error:  # the live demo must finish; report the file instead
@@ -203,6 +216,8 @@ def run(episodes: list[Episode], pipeline: Pipeline, threshold: float = DEFAULT_
 def summarize(table: pd.DataFrame) -> str:
     lines = ["status: " + ", ".join(f"{k} {v}" for k, v in
                                     table["status"].str.split(":").str[0].value_counts().items())]
+    if table["environment"].notna().any():
+        lines.append("environment: " + ", ".join(f"{k} {v}" for k, v in table["environment"].value_counts().items()))
     known = table[(table["label"] >= 0) & table["prediction"].notna()]
     if len(known):
         y_true = (known["label"] == 1).astype(int)
@@ -213,6 +228,10 @@ def summarize(table: pd.DataFrame) -> str:
                   f"confusion matrix [rows true fail/success, cols predicted fail/success]: {cm.tolist()}",
                   "mean score by label (1 = success): "
                   + ", ".join(f"{int(k)}: {v:.1f}" for k, v in known.groupby("label")["score"].mean().items())]
+        if known["environment"].nunique() > 1:
+            for name, part in known.groupby("environment"):
+                hit = (part["label"] == 1) == (part["prediction"] == "success")
+                lines.append(f"accuracy {name}: {hit.mean():.3f} ({int(hit.sum())}/{len(part)})")
         if known["cluster"].notna().any():
             lines += ["cluster x label:",
                       pd.crosstab(known["cluster"], known["label"]).to_string()]

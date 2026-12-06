@@ -51,6 +51,7 @@ robot-action-pbl/
 │   └── 01_eda.ipynb       # 데이터 검사·탐색·분류 실행 노트북
 ├── src/
 │   ├── data.py            # CSV 로딩·검사 (라벨 없는 폴더는 load_folder)
+│   ├── preprocess.py      # real·sim 공통 전처리 (환경 판별, 엄지 열 확인, 좌우 거울, 30fps)
 │   ├── eda.py             # 성공·실패 관절 시계열 비교
 │   ├── features.py        # 1·2차 통계 특징
 │   ├── train.py           # 1·2차 분류 학습·검증
@@ -233,7 +234,16 @@ real과 sim이 섞인 시연 데이터를 위해, 두 환경에서 방향이 같
 ```
 
 - 군집 모델은 실행할 때 기준 에피소드로 다시 학습합니다(결과 고정, 몇 초). v3는 `data/`와 `data_sim/`의 91개, v1·v2는 `data/`의 48개를 씁니다. 저장된 모델 파일이 필요 없습니다.
-- 환경(real/sim)은 파일마다 프레임 속도로 판별해 `environment` 열에 표시합니다.
+- 환경(real/sim)은 파일마다 값으로 판별해 `environment` 열에 표시합니다. 시연 CSV는 real·sim 모두 2차 데이터의 열 구조로 오기 때문에(12/4 공지) 열 이름으로는 알 수 없습니다. 세 근거의 다수결입니다: 프레임 속도(real 30fps, sim 약 9.4fps), 손가락 state가 명령과 같은지(sim은 물체에 막혀 덜 닫힘), 작업하는 손(real 왼손, sim 오른손). 제공 데이터 91개에서는 세 근거가 모두 일치합니다(`environment_votes` 열).
+- 엄지 두 열(`thumb_p`, `thumb_y`)이 서로 바뀐 이름으로 와도, 잡기 직전 값으로 확인해 되돌립니다(`thumb_swapped` 열). v3 점수는 엄지를 쓰지 않아 영향이 없고, v2 점수(`thumb_open_02s`)를 보호합니다.
+- 리허설: 1차 CSV를 시연 형식으로 바꿔 데모가 원본과 같은 결과를 내는지 확인합니다(값은 그대로, 열 이름·순서만 바꿈).
+
+```powershell
+.\.venv\Scripts\python.exe -m experiments.make_test_format --src data --dst rehearsal\real_as_test
+.\.venv\Scripts\python.exe -m experiments.make_test_format --src data --dst rehearsal\real_swapped --thumb swapped
+.\.venv\Scripts\python.exe -m src.demo --data-dir rehearsal\real_swapped
+```
+
 - 품질 점수는 고정 기준 통계를 씁니다: v3는 `reports/score_v3/params.json`, v2는 `reports/score_v2/params.json`, v1은 `reports/score/params.json`.
 - 결과는 `reports/demo/results.csv`에 저장됩니다(`--output`으로 변경 가능, Git 제외).
   - 공통 열: `status`, `prediction`, `score`, `cluster`, `cluster_name`, 입력 특징
