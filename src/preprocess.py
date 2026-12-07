@@ -6,15 +6,27 @@ instead of about 1.57 because the fingers hit the bottle. Every later step (phas
 segmentation, features, score, LSTM input) is written for the left arm, so each episode is
 brought into one "working frame":
 
-  0. environment    'real' (30 fps) or 'sim' (about 9.4 fps), told from the frame rate,
-                    not from the column names: demo-day CSVs all use the sim column format,
-                    including episodes recorded on the real robot.
+  0. environment    'real' or 'sim', told from the data, not from the column names:
+                    demo-day CSVs all use the sim column format, including episodes
+                    recorded on the real robot. Three cues vote and the majority wins:
+                    frame rate (real 30 / sim about 9.4 fps), finger state (real: equals
+                    the command; sim: stops on the object) and working hand (real left /
+                    sim right). All three agree on the 91 provided episodes; the vote
+                    keeps one changed cue (e.g. real data resampled to 10 fps) from
+                    flipping the result.
                     The simulator's wrist yaw has the opposite sign convention: in the same
                     rest pose (frame 0) the LEFT wr_y is +0.67 on the real robot but -0.53 in
                     sim (action +0.65 / -0.44), so sim wr_y is negated first. Other joints
                     differ in value (e.g. wr_p -0.57 / +0.16) but not clearly in sign, so
                     they are left as they are.
   1. working side   the hand whose four fingers move more is the one doing the task
+  1b. thumb roles   demo-day files rename real thumb_p / thumb_y to sim thumb / thumb_aux,
+                    and which goes where is not documented. Just before a grasp (0.6-0.1 s
+                    before the working hand starts to close) the thumb is spread but not
+                    bent, so the command under thumb_y is the larger one: by at least
+                    0.87 rad in all 48 real and 0.69 rad in all 43 sim episodes. If the
+                    value under thumb_p is larger by more than 0.3 rad, the two columns
+                    arrived in each other's place and are swapped back (both hands).
   2. mirror        if that is the right arm, left and right are swapped and the roll / yaw
                     joints change sign (the right arm is a mirror image of the left one);
                     pitch joints keep their sign. Evidence: at frame 0 both arms rest in
@@ -44,8 +56,9 @@ demo, score and features call. It keeps raw finger values by default (grip_ratio
 because the score statistics were fitted on raw thumb values; src/phases.py turns the
 grip into a 0..1 ratio itself. The LSTM input uses grip_ratio=True.
 
-Thumb channels are mirrored and scaled like the other fingers, but the sim -> real thumb
-mapping is uncertain (see src/data.py), so treat them with care across datasets.
+Thumb channels are mirrored and scaled like the other fingers. Step 1b fixes which column
+is which; how comparable real and sim thumb motion is remains uncertain (see src/data.py),
+so treat them with care across datasets.
 The input episode is not modified; a new Episode is returned.
 """
 
@@ -61,6 +74,8 @@ ARM_JOINTS = ("sh_p", "sh_r", "sh_y", "el_p", "wr_y", "wr_p", "wr_r")
 MIRRORED = frozenset({"sh_r", "sh_y", "wr_y", "wr_r"})   # roll / yaw joints change sign
 SIM_NEGATED = frozenset({"wr_y"})                        # simulator sign convention
 SIM_FPS_BELOW = 20.0                                     # real 30 fps, sim about 9.4 fps
+FINGER_STATE_GAP = 0.1                                   # rad; real finger state = command
+THUMB_SWAP_MARGIN = 0.3                                  # rad; see thumb_roles_swapped()
 GRIP_PERCENTILE = 90                                     # grip value treated as "held"
 TARGET_FPS = 30.0                                        # common time grid (real robot rate)
 FINGERS = ("index", "middle", "ring", "pinky")
@@ -95,9 +110,67 @@ def frame_rate(episode: Episode) -> float:
     return float((len(t) - 1) / t[-1]) if t[-1] > 0 else float("nan")
 
 
+def finger_state_follows_command(episode: Episode, side: str) -> bool:
+    """True if the finger state equals the command while the hand is closed (real robot).
+    Sim fingers stop on the object (state 0.5-1.1 rad while the command is about 1.57).
+    A hand whose command never closes cannot tell and counts as True."""
+    command, state = grip(episode, side, "action"), grip(episode, side, "state")
+    closed = command > 0.5 * max(float(command.max()), 1e-9)
+    if not closed.any():
+        return True
+    return bool(np.median(np.abs(command - state)[closed]) < FINGER_STATE_GAP)
+
+
+def environment_votes(episode: Episode, side: str | None = None) -> dict[str, str]:
+    """Three cues, each 'real' or 'sim' (the column format does not tell)."""
+    side = working_side(episode) if side is None else side
+    return {
+        "frame_rate": "sim" if frame_rate(episode) < SIM_FPS_BELOW else "real",
+        "finger_state": "real" if finger_state_follows_command(episode, side) else "sim",
+        "working_hand": "real" if side == "l" else "sim",
+    }
+
+
+def majority(votes: dict[str, str]) -> str:
+    return "sim" if 2 * sum(v == "sim" for v in votes.values()) > len(votes) else "real"
+
+
 def environment(episode: Episode) -> str:
-    """'sim' or 'real', from the frame rate (the column format does not tell)."""
-    return "sim" if frame_rate(episode) < SIM_FPS_BELOW else "real"
+    """'sim' or 'real': the majority of environment_votes()."""
+    return majority(environment_votes(episode))
+
+
+def thumb_roles_swapped(episode: Episode, side: str, margin: float = THUMB_SWAP_MARGIN) -> bool:
+    """True if hand_thumb_p and hand_thumb_y hold each other's values (step 1b).
+
+    Compares the commands 0.6-0.1 s before the working hand starts to close (the command,
+    because sim finger states stop on the object). False when it cannot tell (no grasp)."""
+    closure = grip(episode, side, "action")
+    peak = float(closure.max())
+    if peak < 0.6:
+        return False
+    onset = int(np.argmax(closure > 0.5 * peak))
+    t = seconds(episode)
+    window = (t >= t[onset] - 0.6) & (t <= t[onset] - 0.1)
+    if window.sum() < 2:
+        window = np.arange(len(t)) < onset
+    if not window.any():
+        return False
+    bend = float(np.median(_series(episode, f"action.{side}_hand_thumb_p")[window]))
+    spread = float(np.median(_series(episode, f"action.{side}_hand_thumb_y")[window]))
+    return bend - spread > margin
+
+
+def swap_thumb_columns(episode: Episode) -> Episode:
+    """Copy with hand_thumb_p and hand_thumb_y exchanged on both hands (state and action)."""
+    pairs = [(f"{k}.{s}_hand_thumb_p", f"{k}.{s}_hand_thumb_y") for k in KINDS for s in ("l", "r")]
+    frames = []
+    for row in episode.frames:
+        new = dict(row)
+        for p, y in pairs:
+            new[p], new[y] = row[y], row[p]
+        frames.append(new)
+    return replace(episode, frames=frames)
 
 
 def _column_map(side: str, env: str) -> dict[str, tuple[str, float]]:
@@ -118,10 +191,16 @@ def _column_map(side: str, env: str) -> dict[str, tuple[str, float]]:
 
 
 def to_working_frame(episode: Episode, grip_ratio: bool = True) -> Episode:
-    """Return a copy where the working arm/hand is 'l' and (optionally) its grip runs 0..1."""
+    """Return a copy where the working arm/hand is 'l', the thumb columns are the right way
+    round and (optionally) the grip runs 0..1."""
     if episode.summary["issues"]:
         raise ValueError(f"Invalid episode {episode.episode_id}: {episode.summary['issues']}")
-    side, env = working_side(episode), environment(episode)
+    side = working_side(episode)
+    swapped = thumb_roles_swapped(episode, side)
+    if swapped:
+        episode = swap_thumb_columns(episode)
+    votes = environment_votes(episode, side)
+    env = majority(votes)
     mapping = _column_map(side, env)
     frames = []
     for row in episode.frames:
@@ -146,6 +225,8 @@ def to_working_frame(episode: Episode, grip_ratio: bool = True) -> Episode:
     out.summary.update({
         "working_side": side,
         "environment": env,
+        "environment_votes": votes,
+        "thumb_swapped": swapped,
         "grip_max": out.summary["grip_max_state"],
         "grip_ratio": grip_ratio,
         "fps": frame_rate(episode),
