@@ -224,7 +224,8 @@ def check_clusters(F, y, env) -> None:
     """5: demo model fitted on all labelled episodes, as in score_v3_report.py."""
     Z = SharedScore(k=5).fit(F, y, env).group_z(F, env)
     rows = []
-    for name, axes in (("grasp, carry, release (v3)", list(AXES)), ("carry, release", ["carry", "release"])):
+    for name, axes in (("grasp, carry, release (before 12/8)", ["grasp", "carry", "release"]),
+                       ("carry, release (demo)", list(AXES))):
         result = cluster_stability(Z[axes].to_numpy(dtype=float))
         c = result.pop("labels")
         order = np.argsort([-y[c == k].mean() for k in range(3)])       # by overall success rate

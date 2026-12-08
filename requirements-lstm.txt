@@ -1,0 +1,6 @@
+# Optional: only the LSTM comparison experiments (src/lstm.py, experiments/lstm_model.py,
+# experiments/domain_evaluation.py --backend torch, experiments/report_torch_evaluation.py).
+# The demo, the v3 score and the clusters do not need PyTorch.
+# Install the CPU build:
+#   pip install -r requirements-lstm.txt --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2,<3

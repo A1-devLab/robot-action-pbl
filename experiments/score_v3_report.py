@@ -5,7 +5,7 @@
 2. Out-of-fold v3 scores on the task-7 mixed CV (experiments/domain_evaluation.make_splits,
    seeds 42 43 44; inputs selected inside each training fold): accuracy and AUC inside each
    environment, also without the 8 ambiguous sim episodes (task 5 review).
-3. Clusters (src.cluster_v3) on the three v3 sub-scores: size, success rate and environment
+3. Clusters (src.cluster_v3) on the carry and release v3 sub-scores: size, success rate and environment
    mix per cluster, ARI with environment / label, bootstrap stability.
 4. The demo itself (src.demo, v3) run on data/ and data_sim/: in-sample check that the
    saved parameters and the demo code give the expected output.
