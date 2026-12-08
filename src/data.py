@@ -47,7 +47,7 @@ def detect_domain(columns) -> str:
 
     This is the column FORMAT, not the recording environment: demo-day CSVs all use the sim
     format, including episodes recorded on the real robot. Tell environments apart from the
-    data itself (working hand: real left / sim right; fps: real 30 / sim about 9).
+    data itself (src.preprocess.environment: finger state and frame rate, not the arm).
     """
     if set(columns) == set(EXPECTED_COLUMNS):
         return "real"

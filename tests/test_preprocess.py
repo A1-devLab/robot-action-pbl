@@ -6,8 +6,8 @@ import numpy as np
 
 from src.data import load_dataset
 from src.phases import segment
-from src.preprocess import (ARM_JOINTS, MIRRORED, environment, grip, prepare, seconds,
-                            to_working_frame, working_side)
+from src.preprocess import (ARM_JOINTS, MIRRORED, environment, grip, prepare, resample,
+                            seconds, to_working_frame, working_side)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,6 +56,22 @@ class PreprocessTest(unittest.TestCase):
                 np.testing.assert_allclose(self.column(back, f"{kind}.l_{j}"),
                                            self.column(e, f"{kind}.l_{j}"))
         np.testing.assert_allclose(grip(back, "l"), grip(e, "l"))
+
+    def test_environment_does_not_depend_on_the_working_arm(self):
+        """Notice: test data may use either arm in either environment."""
+        for e in self.real[:5]:
+            right = mirror_to_right(e)
+            self.assertEqual(environment(right), "real")
+            slow_right = resample(right, 9.4)          # right arm and simulator frame rate
+            self.assertEqual(environment(slow_right), "real")
+            self.assertEqual(prepare(slow_right).summary["environment"], "real")
+
+    @unittest.skipUnless((ROOT / "data_sim").is_dir(), "sim dataset not present")
+    def test_sim_with_the_left_arm_stays_sim(self):
+        for e in load_dataset(ROOT / "data_sim")[:5]:
+            left = mirror_to_right(e)                  # sim right arm -> left arm
+            self.assertEqual(working_side(left), "l")
+            self.assertEqual(environment(left), "sim")
 
     def test_input_is_not_modified_and_time_is_seconds(self):
         e = self.real[0]

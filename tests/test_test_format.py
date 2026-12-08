@@ -105,7 +105,7 @@ class TestFormatTests(unittest.TestCase):
             for path in self.sim:
                 row = table.loc["sim_" + path.stem]
                 self.assertEqual((row["environment"], row["thumb_swapped"]), ("sim", True))
-                self.assertEqual(row["environment_votes"], "frame_rate=sim, finger_state=sim, working_hand=sim")
+                self.assertEqual(row["environment_votes"], "finger_state=sim, frame_rate=sim")
         if self.sim:
             self.assertIn("environment: ", summarize(table.reset_index()))
 
