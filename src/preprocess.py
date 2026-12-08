@@ -1,19 +1,21 @@
 """Shared preprocessing so real-robot and simulation episodes look alike.
 
-The 1st dataset (real robot) does the task with the LEFT arm at 30 fps; the 2nd dataset
-(simulation) with the RIGHT arm at about 9.4 fps, and its finger states stop at 0.5-1.1
-instead of about 1.57 because the fingers hit the bottle. Every later step (phase
-segmentation, features, score, LSTM input) is written for the left arm, so each episode is
+In the provided data the real robot does the task with the LEFT arm at 30 fps and the
+simulation with the RIGHT arm at about 9.4 fps; sim finger states stop at 0.5-1.1 instead
+of about 1.57 because the fingers hit the bottle. The test data is future data and may use
+either arm in either environment (notice), so the arm is never used to tell the
+environment: it is found per episode (step 1) and mirrored. Every later step (phase
+segmentation, features, score, LSTM input) is written for one arm, so each episode is
 brought into one "working frame":
 
   0. environment    'real' or 'sim', told from the data, not from the column names:
                     demo-day CSVs all use the sim column format, including episodes
-                    recorded on the real robot. Three cues vote and the majority wins:
-                    frame rate (real 30 / sim about 9.4 fps), finger state (real: equals
-                    the command; sim: stops on the object) and working hand (real left /
-                    sim right). All three agree on the 91 provided episodes; the vote
-                    keeps one changed cue (e.g. real data resampled to 10 fps) from
-                    flipping the result.
+                    recorded on the real robot. Two cues: finger state (real: equals the
+                    command; sim: stops on the object) and frame rate (real 30 / sim about
+                    9.4 fps). Both agree on the 91 provided episodes. When they disagree
+                    the finger state decides, because it is physical contact behaviour
+                    while the frame rate is only a recording setting (e.g. real data
+                    resampled to 10 fps stays 'real'). Which arm works is NOT a cue.
                     The simulator's wrist yaw has the opposite sign convention: in the same
                     rest pose (frame 0) the LEFT wr_y is +0.67 on the real robot but -0.53 in
                     sim (action +0.65 / -0.44), so sim wr_y is negated first. Other joints
@@ -122,21 +124,24 @@ def finger_state_follows_command(episode: Episode, side: str) -> bool:
 
 
 def environment_votes(episode: Episode, side: str | None = None) -> dict[str, str]:
-    """Three cues, each 'real' or 'sim' (the column format does not tell)."""
+    """Two cues, each 'real' or 'sim' (the column format does not tell). `side` is only
+    where to read the fingers; the working arm itself is not a cue (either arm may work
+    in either environment)."""
     side = working_side(episode) if side is None else side
     return {
-        "frame_rate": "sim" if frame_rate(episode) < SIM_FPS_BELOW else "real",
         "finger_state": "real" if finger_state_follows_command(episode, side) else "sim",
-        "working_hand": "real" if side == "l" else "sim",
+        "frame_rate": "sim" if frame_rate(episode) < SIM_FPS_BELOW else "real",
     }
 
 
 def majority(votes: dict[str, str]) -> str:
-    return "sim" if 2 * sum(v == "sim" for v in votes.values()) > len(votes) else "real"
+    """The cues' answer when they agree; otherwise the finger state (physical contact)."""
+    values = set(votes.values())
+    return values.pop() if len(values) == 1 else votes["finger_state"]
 
 
 def environment(episode: Episode) -> str:
-    """'sim' or 'real': the majority of environment_votes()."""
+    """'sim' or 'real' from environment_votes() (see majority())."""
     return majority(environment_votes(episode))
 
 

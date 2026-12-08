@@ -5,8 +5,9 @@
 Input   : a folder of CSVs with any file names (labels unknown), or a folder with
           success/ and fail/ (labels known -> accuracy is printed as well). Real-robot and
           simulation episodes may be mixed; each file's environment is detected from its
-          data (src.preprocess: majority of frame rate, finger state and working hand), not
-          from its columns, and thumb columns that arrive swapped are put back. Result
+          data (src.preprocess: finger state and frame rate; the working arm is not used,
+          either arm may work in either environment), not from its columns, and thumb
+          columns that arrive swapped are put back. Result
           columns environment, environment_votes, source_fps, working_side, thumb_swapped;
           with labels, accuracy is also printed per environment.
 v3 (default, both environments)
@@ -75,7 +76,7 @@ class Pipeline:
 def episode_inputs(episode: Episode) -> dict[str, float]:
     """10 phase features, phase durations t_reach ... t_retract, release features and the
     arm speed around release (v3 candidates)."""
-    episode = prepare(episode)   # sim: right arm -> left, 9.4 -> 30 fps; real: unchanged
+    episode = prepare(episode)   # working arm -> left (either side), 30 fps grid
     values = episode_features(episode)
     values.update({f"t_{name}": seconds for name, seconds in segment(episode).seconds().items()})
     values.update(release_features(episode))
