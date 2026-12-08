@@ -160,9 +160,9 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
     width = 0.25
     for i, a in enumerate(AXES):
-        axes[0].bar(np.arange(3) + (i - 1) * width, clusterer.centres_[a], width, label=a)
+        axes[0].bar(np.arange(3) + (i - (len(AXES) - 1) / 2) * width, clusterer.centres_[a], width, label=a)
     axes[0].axhline(0, color="k", lw=0.8)
-    axes[0].set_xticks(range(3), [f"{k}\n{NAMES[k]}" for k in range(3)], fontsize=8)
+    axes[0].set_xticks(range(3), [str(k) + "\n" + NAMES[k].replace(", ", ",\n") for k in range(3)], fontsize=8)
     axes[0].set_ylabel("centre (oriented z, own environment)")
     axes[0].legend(fontsize=8)
     axes[0].set_title("cluster centres", fontsize=10)
