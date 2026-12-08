@@ -1,92 +1,92 @@
 episode_id,environment,label,ambiguous,status,score,sub_grasp,sub_carry,sub_release,prediction,correct,cluster,cluster_name
-episode_000001,real,0,False,ok,58.71,15.78,21.67,94.26,success,False,1,atypical grasp posture
-episode_000003,real,0,False,ok,2.03,0.17,8.39,54.79,fail,True,1,atypical grasp posture
+episode_000001,real,0,False,ok,58.71,15.78,21.67,94.26,success,False,0,"steady carry, lowered before release"
+episode_000003,real,0,False,ok,2.03,0.17,8.39,54.79,fail,True,2,hesitant carry
 episode_000004,real,0,False,ok,27.76,94.45,9.88,38.5,fail,True,2,hesitant carry
 episode_000005,real,0,False,ok,1.07,63.79,1.46,14.64,fail,True,2,hesitant carry
 episode_000006,real,0,False,ok,21.76,97.95,1.89,50.69,fail,True,2,hesitant carry
 episode_000007,real,0,False,ok,13.33,90.72,3.52,37.09,fail,True,2,hesitant carry
 episode_000008,real,0,False,ok,9.84,83.84,1.67,46.73,fail,True,2,hesitant carry
-episode_000010,real,0,False,ok,66.86,99.42,62.95,15.52,success,False,2,hesitant carry
-episode_000011,real,0,False,ok,18.75,12.29,29.78,47.29,fail,True,1,atypical grasp posture
+episode_000010,real,0,False,ok,66.86,99.42,62.95,15.52,success,False,1,"steady carry, released from higher up"
+episode_000011,real,0,False,ok,18.75,12.29,29.78,47.29,fail,True,2,hesitant carry
 episode_000012,real,0,False,ok,38.26,58.48,22.0,60.58,fail,True,2,hesitant carry
-episode_000013,real,0,False,ok,93.29,72.41,55.78,93.92,success,False,0,steady carry and placement
-episode_000015,real,0,False,ok,55.17,53.2,61.95,43.19,success,False,0,steady carry and placement
-episode_000018,real,0,False,ok,30.94,13.76,82.64,14.55,fail,True,1,atypical grasp posture
-episode_000019,real,0,False,ok,8.55,20.2,30.45,18.66,fail,True,1,atypical grasp posture
-episode_000021,real,0,False,ok,56.03,51.54,42.81,64.19,success,False,0,steady carry and placement
-episode_000025,real,0,False,ok,22.44,19.89,32.4,44.94,fail,True,1,atypical grasp posture
-episode_000028,real,0,False,ok,23.55,21.55,55.34,24.24,fail,True,1,atypical grasp posture
-episode_000035,real,0,False,ok,32.03,30.01,67.46,20.87,fail,True,0,steady carry and placement
-episode_000044,real,0,False,ok,51.97,39.89,64.45,42.99,success,False,0,steady carry and placement
-episode_000045,real,0,False,ok,7.35,22.68,24.16,19.73,fail,True,1,atypical grasp posture
-episode_000048,real,0,False,ok,25.34,3.58,71.02,29.63,fail,True,1,atypical grasp posture
+episode_000013,real,0,False,ok,93.29,72.41,55.78,93.92,success,False,0,"steady carry, lowered before release"
+episode_000015,real,0,False,ok,55.17,53.2,61.95,43.19,success,False,1,"steady carry, released from higher up"
+episode_000018,real,0,False,ok,30.94,13.76,82.64,14.55,fail,True,1,"steady carry, released from higher up"
+episode_000019,real,0,False,ok,8.55,20.2,30.45,18.66,fail,True,2,hesitant carry
+episode_000021,real,0,False,ok,56.03,51.54,42.81,64.19,success,False,0,"steady carry, lowered before release"
+episode_000025,real,0,False,ok,22.44,19.89,32.4,44.94,fail,True,2,hesitant carry
+episode_000028,real,0,False,ok,23.55,21.55,55.34,24.24,fail,True,1,"steady carry, released from higher up"
+episode_000035,real,0,False,ok,32.03,30.01,67.46,20.87,fail,True,1,"steady carry, released from higher up"
+episode_000044,real,0,False,ok,51.97,39.89,64.45,42.99,success,False,1,"steady carry, released from higher up"
+episode_000045,real,0,False,ok,7.35,22.68,24.16,19.73,fail,True,2,hesitant carry
+episode_000048,real,0,False,ok,25.34,3.58,71.02,29.63,fail,True,1,"steady carry, released from higher up"
 episode_000002,real,1,False,ok,24.54,72.61,18.98,36.79,fail,False,2,hesitant carry
 episode_000009,real,1,False,ok,48.07,59.97,38.62,53.93,fail,False,2,hesitant carry
 episode_000014,real,1,False,ok,35.92,73.14,36.16,33.23,fail,False,2,hesitant carry
-episode_000016,real,1,False,ok,94.0,90.35,73.45,78.49,success,True,0,steady carry and placement
-episode_000017,real,1,False,ok,67.51,83.85,58.58,45.72,success,True,0,steady carry and placement
+episode_000016,real,1,False,ok,94.0,90.35,73.45,78.49,success,True,0,"steady carry, lowered before release"
+episode_000017,real,1,False,ok,67.51,83.85,58.58,45.72,success,True,1,"steady carry, released from higher up"
 episode_000020,real,1,False,ok,60.71,77.77,36.7,62.52,success,True,2,hesitant carry
-episode_000022,real,1,False,ok,64.49,24.56,55.41,75.86,success,True,1,atypical grasp posture
-episode_000023,real,1,False,ok,28.94,66.83,44.0,21.05,fail,False,2,hesitant carry
-episode_000024,real,1,False,ok,19.4,15.39,60.88,18.05,fail,False,1,atypical grasp posture
-episode_000026,real,1,False,ok,99.88,74.46,88.86,99.35,success,True,0,steady carry and placement
-episode_000027,real,1,False,ok,80.43,85.11,83.97,35.4,success,True,0,steady carry and placement
-episode_000029,real,1,False,ok,77.48,49.91,93.11,31.56,success,True,0,steady carry and placement
-episode_000030,real,1,False,ok,95.07,74.95,88.62,74.27,success,True,0,steady carry and placement
-episode_000031,real,1,False,ok,89.04,10.14,79.87,92.4,success,True,1,atypical grasp posture
-episode_000032,real,1,False,ok,46.61,39.16,65.83,35.08,fail,False,0,steady carry and placement
-episode_000033,real,1,False,ok,28.11,38.37,65.85,15.13,fail,False,0,steady carry and placement
-episode_000034,real,1,False,ok,56.8,47.18,76.19,32.65,success,True,0,steady carry and placement
-episode_000036,real,1,False,ok,30.84,62.47,51.2,19.65,fail,False,2,hesitant carry
-episode_000037,real,1,False,ok,53.67,41.47,52.71,56.43,success,True,0,steady carry and placement
-episode_000038,real,1,False,ok,81.72,46.25,73.37,73.42,success,True,0,steady carry and placement
-episode_000039,real,1,False,ok,78.97,55.41,70.26,68.1,success,True,0,steady carry and placement
-episode_000040,real,1,False,ok,68.6,52.2,68.94,54.86,success,True,0,steady carry and placement
-episode_000041,real,1,False,ok,58.01,31.17,71.32,48.06,success,True,0,steady carry and placement
-episode_000042,real,1,False,ok,64.06,33.97,69.35,57.12,success,True,0,steady carry and placement
-episode_000043,real,1,False,ok,87.09,9.52,82.17,89.16,success,True,1,atypical grasp posture
-episode_000046,real,1,False,ok,81.38,28.42,79.9,73.65,success,True,0,steady carry and placement
-episode_000047,real,1,False,ok,88.61,86.45,68.42,71.67,success,True,0,steady carry and placement
-episode_000011,sim,0,False,ok,45.29,0.13,78.84,71.89,fail,True,1,atypical grasp posture
-episode_000013,sim,0,False,ok,37.17,9.71,37.17,74.07,fail,True,1,atypical grasp posture
-episode_000014,sim,0,False,ok,7.9,10.99,18.47,53.33,fail,True,1,atypical grasp posture
+episode_000022,real,1,False,ok,64.49,24.56,55.41,75.86,success,True,0,"steady carry, lowered before release"
+episode_000023,real,1,False,ok,28.94,66.83,44.0,21.05,fail,False,1,"steady carry, released from higher up"
+episode_000024,real,1,False,ok,19.4,15.39,60.88,18.05,fail,False,1,"steady carry, released from higher up"
+episode_000026,real,1,False,ok,99.88,74.46,88.86,99.35,success,True,0,"steady carry, lowered before release"
+episode_000027,real,1,False,ok,80.43,85.11,83.97,35.4,success,True,1,"steady carry, released from higher up"
+episode_000029,real,1,False,ok,77.48,49.91,93.11,31.56,success,True,1,"steady carry, released from higher up"
+episode_000030,real,1,False,ok,95.07,74.95,88.62,74.27,success,True,0,"steady carry, lowered before release"
+episode_000031,real,1,False,ok,89.04,10.14,79.87,92.4,success,True,0,"steady carry, lowered before release"
+episode_000032,real,1,False,ok,46.61,39.16,65.83,35.08,fail,False,1,"steady carry, released from higher up"
+episode_000033,real,1,False,ok,28.11,38.37,65.85,15.13,fail,False,1,"steady carry, released from higher up"
+episode_000034,real,1,False,ok,56.8,47.18,76.19,32.65,success,True,1,"steady carry, released from higher up"
+episode_000036,real,1,False,ok,30.84,62.47,51.2,19.65,fail,False,1,"steady carry, released from higher up"
+episode_000037,real,1,False,ok,53.67,41.47,52.71,56.43,success,True,1,"steady carry, released from higher up"
+episode_000038,real,1,False,ok,81.72,46.25,73.37,73.42,success,True,0,"steady carry, lowered before release"
+episode_000039,real,1,False,ok,78.97,55.41,70.26,68.1,success,True,0,"steady carry, lowered before release"
+episode_000040,real,1,False,ok,68.6,52.2,68.94,54.86,success,True,1,"steady carry, released from higher up"
+episode_000041,real,1,False,ok,58.01,31.17,71.32,48.06,success,True,1,"steady carry, released from higher up"
+episode_000042,real,1,False,ok,64.06,33.97,69.35,57.12,success,True,1,"steady carry, released from higher up"
+episode_000043,real,1,False,ok,87.09,9.52,82.17,89.16,success,True,0,"steady carry, lowered before release"
+episode_000046,real,1,False,ok,81.38,28.42,79.9,73.65,success,True,0,"steady carry, lowered before release"
+episode_000047,real,1,False,ok,88.61,86.45,68.42,71.67,success,True,0,"steady carry, lowered before release"
+episode_000011,sim,0,False,ok,45.29,0.13,78.84,71.89,fail,True,0,"steady carry, lowered before release"
+episode_000013,sim,0,False,ok,37.17,9.71,37.17,74.07,fail,True,0,"steady carry, lowered before release"
+episode_000014,sim,0,False,ok,7.9,10.99,18.47,53.33,fail,True,2,hesitant carry
 episode_000016,sim,0,False,ok,24.49,76.65,31.01,28.56,fail,True,2,hesitant carry
 episode_000017,sim,0,False,ok,31.21,67.67,39.01,32.79,fail,True,2,hesitant carry
-episode_000018,sim,0,False,ok,79.45,55.76,61.97,67.51,success,False,0,steady carry and placement
-episode_000019,sim,0,False,ok,25.57,46.71,64.3,16.14,fail,True,0,steady carry and placement
-episode_000022,sim,0,False,ok,88.44,75.91,59.97,72.77,success,False,0,steady carry and placement
-episode_000023,sim,0,False,ok,84.56,78.08,76.09,47.3,success,False,0,steady carry and placement
+episode_000018,sim,0,False,ok,79.45,55.76,61.97,67.51,success,False,0,"steady carry, lowered before release"
+episode_000019,sim,0,False,ok,25.57,46.71,64.3,16.14,fail,True,1,"steady carry, released from higher up"
+episode_000022,sim,0,False,ok,88.44,75.91,59.97,72.77,success,False,0,"steady carry, lowered before release"
+episode_000023,sim,0,False,ok,84.56,78.08,76.09,47.3,success,False,1,"steady carry, released from higher up"
 episode_000025,sim,0,False,ok,22.83,79.96,17.99,39.86,fail,True,2,hesitant carry
 episode_000026,sim,0,False,ok,40.65,69.23,23.99,58.56,fail,True,2,hesitant carry
-episode_000029,sim,0,False,ok,30.57,65.52,45.57,27.35,fail,True,2,hesitant carry
+episode_000029,sim,0,False,ok,30.57,65.52,45.57,27.35,fail,True,1,"steady carry, released from higher up"
 episode_000034,sim,0,False,ok,14.98,62.11,27.46,27.29,fail,True,2,hesitant carry
 episode_000035,sim,0,False,ok,36.14,67.83,34.91,41.98,fail,True,2,hesitant carry
 episode_000037,sim,0,False,ok,2.98,39.56,8.67,34.08,fail,True,2,hesitant carry
 episode_000038,sim,0,False,ok,38.94,68.63,35.94,43.39,fail,True,2,hesitant carry
 episode_000040,sim,0,False,ok,18.02,45.0,31.82,34.85,fail,True,2,hesitant carry
-episode_000041,sim,0,False,ok,21.58,61.33,64.66,9.42,fail,True,0,steady carry and placement
+episode_000041,sim,0,False,ok,21.58,61.33,64.66,9.42,fail,True,1,"steady carry, released from higher up"
 episode_000042,sim,0,False,ok,27.13,61.45,29.99,40.65,fail,True,2,hesitant carry
-episode_000045,sim,0,False,ok,17.51,13.07,61.3,25.13,fail,True,1,atypical grasp posture
-episode_000046,sim,0,False,ok,35.16,5.5,85.8,25.55,fail,True,1,atypical grasp posture
-episode_000047,sim,0,False,ok,3.83,3.73,34.43,30.93,fail,True,1,atypical grasp posture
-episode_000050,sim,0,False,ok,78.9,61.68,90.61,25.66,success,False,0,steady carry and placement
+episode_000045,sim,0,False,ok,17.51,13.07,61.3,25.13,fail,True,1,"steady carry, released from higher up"
+episode_000046,sim,0,False,ok,35.16,5.5,85.8,25.55,fail,True,1,"steady carry, released from higher up"
+episode_000047,sim,0,False,ok,3.83,3.73,34.43,30.93,fail,True,2,hesitant carry
+episode_000050,sim,0,False,ok,78.9,61.68,90.61,25.66,success,False,1,"steady carry, released from higher up"
 episode_000051,sim,0,False,ok,10.74,58.34,19.68,30.62,fail,True,2,hesitant carry
-episode_000053,sim,0,False,ok,44.05,65.86,66.78,21.49,fail,True,0,steady carry and placement
-episode_000055,sim,0,False,ok,83.27,70.41,12.76,96.75,success,False,2,hesitant carry
-episode_000003,sim,1,False,ok,90.78,1.91,49.01,99.19,success,True,1,atypical grasp posture
-episode_000004,sim,1,False,ok,91.97,55.84,63.13,84.38,success,True,0,steady carry and placement
-episode_000006,sim,1,True,ok,93.46,68.1,76.72,71.32,success,True,0,steady carry and placement
-episode_000007,sim,1,True,ok,83.76,68.27,35.0,87.35,success,True,0,steady carry and placement
-episode_000009,sim,1,True,ok,19.34,1.72,56.56,50.71,fail,False,1,atypical grasp posture
-episode_000012,sim,1,True,ok,93.25,64.65,68.27,80.18,success,True,0,steady carry and placement
-episode_000015,sim,1,True,ok,53.42,68.7,52.63,41.19,success,True,0,steady carry and placement
+episode_000053,sim,0,False,ok,44.05,65.86,66.78,21.49,fail,True,1,"steady carry, released from higher up"
+episode_000055,sim,0,False,ok,83.27,70.41,12.76,96.75,success,False,0,"steady carry, lowered before release"
+episode_000003,sim,1,False,ok,90.78,1.91,49.01,99.19,success,True,0,"steady carry, lowered before release"
+episode_000004,sim,1,False,ok,91.97,55.84,63.13,84.38,success,True,0,"steady carry, lowered before release"
+episode_000006,sim,1,True,ok,93.46,68.1,76.72,71.32,success,True,0,"steady carry, lowered before release"
+episode_000007,sim,1,True,ok,83.76,68.27,35.0,87.35,success,True,0,"steady carry, lowered before release"
+episode_000009,sim,1,True,ok,19.34,1.72,56.56,50.71,fail,False,1,"steady carry, released from higher up"
+episode_000012,sim,1,True,ok,93.25,64.65,68.27,80.18,success,True,0,"steady carry, lowered before release"
+episode_000015,sim,1,True,ok,53.42,68.7,52.63,41.19,success,True,1,"steady carry, released from higher up"
 episode_000021,sim,1,True,ok,53.54,73.3,43.23,47.98,success,True,2,hesitant carry
-episode_000024,sim,1,False,ok,99.47,66.33,53.44,98.9,success,True,0,steady carry and placement
+episode_000024,sim,1,False,ok,99.47,66.33,53.44,98.9,success,True,0,"steady carry, lowered before release"
 episode_000027,sim,1,False,ok,23.52,80.66,19.07,38.69,fail,False,2,hesitant carry
-episode_000030,sim,1,True,ok,85.29,80.06,56.93,67.88,success,True,0,steady carry and placement
-episode_000031,sim,1,False,ok,73.65,68.4,57.69,58.17,success,True,0,steady carry and placement
+episode_000030,sim,1,True,ok,85.29,80.06,56.93,67.88,success,True,0,"steady carry, lowered before release"
+episode_000031,sim,1,False,ok,73.65,68.4,57.69,58.17,success,True,1,"steady carry, released from higher up"
 episode_000033,sim,1,False,ok,22.9,62.66,31.84,33.01,fail,False,2,hesitant carry
-episode_000036,sim,1,False,ok,30.29,66.11,52.7,21.27,fail,False,2,hesitant carry
-episode_000048,sim,1,True,ok,87.81,66.19,90.51,36.64,success,True,0,steady carry and placement
-episode_000049,sim,1,False,ok,82.67,61.44,94.79,20.65,success,True,0,steady carry and placement
-episode_000052,sim,1,False,ok,66.3,85.89,71.48,24.83,success,True,0,steady carry and placement
+episode_000036,sim,1,False,ok,30.29,66.11,52.7,21.27,fail,False,1,"steady carry, released from higher up"
+episode_000048,sim,1,True,ok,87.81,66.19,90.51,36.64,success,True,1,"steady carry, released from higher up"
+episode_000049,sim,1,False,ok,82.67,61.44,94.79,20.65,success,True,1,"steady carry, released from higher up"
+episode_000052,sim,1,False,ok,66.3,85.89,71.48,24.83,success,True,1,"steady carry, released from higher up"
