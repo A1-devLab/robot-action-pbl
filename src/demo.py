@@ -14,7 +14,7 @@ v3 (default, both environments)
           5 inputs that point the same way in real and sim, z-scored against the reference of
           the episode's own environment
   Task 2: success if score >= 50
-  Task 3: SharedClusterer on the three v3 sub-scores (src.cluster_v3), fitted on data/ + data_sim/
+  Task 3: SharedClusterer on the carry and release v3 sub-scores (src.cluster_v3), fitted on data/ + data_sim/
 v2 (real-robot model)
   Task 4: quality score v2, carry + smooth + release (src.score_v2, reports/score_v2/params.json)
   Task 2: success if score >= 50 (5th model)

@@ -48,8 +48,8 @@ def synthetic_v2_clusterer():
 
 def synthetic_v3_clusterer():
     rng = np.random.default_rng(0)
-    centres = [(0.3, 0.6, 0.2), (-1.5, 0.0, 0.1), (0.6, -1.0, -0.3)]
-    Z = pd.DataFrame(np.vstack([np.array(c) + rng.normal(0, 0.15, (12, 3)) for c in centres]),
+    centres = [(0.3, 1.0), (0.5, -0.6), (-1.0, -0.3)]
+    Z = pd.DataFrame(np.vstack([np.array(c) + rng.normal(0, 0.15, (12, 2)) for c in centres]),
                      columns=list(AXES_V3))
     return SharedClusterer().fit(Z)
 
@@ -113,8 +113,8 @@ class RealDataDemoTests(unittest.TestCase):
     @unittest.skipUnless((ROOT / "data_sim/success").is_dir(), "sim dataset not present")
     def test_v3_on_both_environments(self):
         pipeline = build_pipeline("v3")
-        for folder, environment, min_accuracy, sizes in (("data", "real", 0.65, [13, 13, 22]),
-                                                         ("data_sim", "sim", 0.7, [8, 17, 18])):
+        for folder, environment, min_accuracy, sizes in (("data", "real", 0.65, [13, 15, 20]),
+                                                         ("data_sim", "sim", 0.7, [12, 15, 16])):
             table = run(load_folder(ROOT / folder), pipeline)
             self.assertTrue((table["status"] == "ok").all())
             self.assertTrue((table["environment"] == environment).all())
