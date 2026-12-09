@@ -1,8 +1,0 @@
-,auc,auc,accuracy,accuracy
-environment,real,sim,real,sim
-model,,,,
-logistic_phase,0.765,0.675,0.708,0.667
-lstm,0.709,0.362,0.722,0.488
-score_no_thumb,0.824,0.544,0.736,0.605
-v2_score,0.875,0.52,0.812,0.581
-v3,0.769,0.747,0.688,0.752
